@@ -46,9 +46,7 @@ Simply open `calendar.html` in any modern web browser. No installation or setup 
 
 ## Live Demo
 
-View the live application at: **https://tchung1970.github.io/calendar/calendar.html**
-
-Or view the repository at: https://github.com/tchung1970/calendar
+**https://tchung1970.github.io/calendar/calendar.html**
 
 ## Author
 
