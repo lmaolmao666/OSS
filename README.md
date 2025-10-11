@@ -49,3 +49,12 @@ Simply open `calendar.html` in any modern web browser. No installation or setup 
 View the live application at: **https://tchung1970.github.io/calendar/calendar.html**
 
 Or view the repository at: https://github.com/tchung1970/calendar
+
+## Author
+
+Thomas Chung
+Created: October 11, 2025
+
+## License
+
+This project is open source and available under the [MIT LICENSE](LICENSE).
