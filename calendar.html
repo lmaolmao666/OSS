@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Calendar</title>
+    <title>Lịch đơn giản</title>
     <style>
         * {
             margin: 0;
@@ -244,17 +244,28 @@
             display: inline-block;
             width: 100px;
         }
+
+        /* [CẢI TIẾN 8] File gốc KHÔNG có @media nào dù mô tả là responsive:
+           trên điện thoại 7 cột x min-height 100px rất chật.
+           [SỬA] Thêm media query cho màn hình <= 640px. */
+        @media (max-width: 640px) {
+            body { padding: 8px; }
+            .header { flex-direction: column; gap: 12px; }
+            .day-cell { min-height: 64px; padding: 4px; }
+            .day-header { padding: 8px 2px; font-size: 12px; }
+            .event { font-size: 10px; padding: 2px 4px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>Calendar</h1>
+            <h1>Lịch</h1>
             <div class="nav-buttons">
-                <button onclick="previousMonth()">Previous</button>
+                <button onclick="previousMonth()">Tháng trước</button>
                 <span class="current-month" id="currentMonth"></span>
-                <button onclick="nextMonth()">Next</button>
-                <button onclick="goToToday()">Today</button>
+                <button onclick="nextMonth()">Tháng sau</button>
+                <button onclick="goToToday()">Hôm nay</button>
             </div>
         </div>
         <div class="calendar-grid" id="calendar"></div>
@@ -263,27 +274,27 @@
     <!-- Add/Edit Event Modal -->
     <div class="modal" id="eventModal">
         <div class="modal-content">
-            <h2 id="modalTitle">Add Event</h2>
+            <h2 id="modalTitle">Thêm sự kiện</h2>
             <form id="eventForm">
                 <div class="form-group">
-                    <label for="eventTitle">Event Title</label>
+                    <label for="eventTitle">Tiêu đề sự kiện</label>
                     <input type="text" id="eventTitle" required>
                 </div>
                 <div class="form-group">
-                    <label for="eventDate">Date</label>
+                    <label for="eventDate">Ngày</label>
                     <input type="date" id="eventDate" required>
                 </div>
                 <div class="form-group">
-                    <label for="eventTime">Time (optional)</label>
+                    <label for="eventTime">Giờ (không bắt buộc)</label>
                     <input type="time" id="eventTime">
                 </div>
                 <div class="form-group">
-                    <label for="eventDescription">Description (optional)</label>
+                    <label for="eventDescription">Mô tả (không bắt buộc)</label>
                     <textarea id="eventDescription"></textarea>
                 </div>
                 <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Save</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
                 </div>
             </form>
         </div>
@@ -292,30 +303,54 @@
     <!-- View Event Modal -->
     <div class="modal" id="viewEventModal">
         <div class="modal-content">
-            <h2>Event Details</h2>
+            <h2>Chi tiết sự kiện</h2>
             <div class="event-details" id="eventDetails"></div>
             <div class="button-group">
-                <button class="btn btn-primary" onclick="editEvent()">Edit</button>
-                <button class="btn btn-danger" onclick="deleteEvent()">Delete</button>
-                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+                <button class="btn btn-primary" onclick="editEvent()">Sửa</button>
+                <button class="btn btn-danger" onclick="deleteEvent()">Xóa</button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">Đóng</button>
             </div>
         </div>
     </div>
 
     <script>
+        /* =====================================================================
+           DANH SÁCH LỖI ĐÃ SỬA (tìm "[LỖI n]" để thấy chỗ sửa trong code)
+           [LỖI 1] Chuyển tháng bị nhảy (31/1 bấm Next ra tháng 3)  -> previousMonth/nextMonth
+           [LỖI 2] XSS: tiêu đề/mô tả chèn thẳng vào innerHTML       -> viewEvent
+           [LỖI 3] Ô tháng trước/sau sai ngày (tháng 00, tháng 13)    -> createDayCell
+           [LỖI 4] localStorage hỏng làm trắng cả trang               -> khai báo events
+           [LỖI 5] Sự kiện trong ngày chưa sắp xếp theo giờ           -> createDayCell
+           [LỖI 6] Tiêu đề toàn dấu cách vẫn lưu được                 -> onsubmit
+           [LỖI 7] Hôm nay không được tô nổi ở ô của tháng kề         -> createDayCell
+           [LỖI 8] events[-1] khi sửa sự kiện không còn tồn tại       -> onsubmit
+           [CẢI TIẾN] Phím Esc đóng hộp thoại; CSS responsive cho điện thoại
+           ===================================================================== */
         let currentDate = new Date();
-        let events = JSON.parse(localStorage.getItem('calendarEvents')) || [];
+
+        // [LỖI 4] Gốc: let events = JSON.parse(localStorage.getItem('calendarEvents')) || [];
+        //   JSON.parse ném lỗi nếu dữ liệu hỏng -> script dừng, trang không vẽ được lịch.
+        // [SỬA] Bọc try/catch và chỉ nhận dữ liệu nếu là mảng.
+        let events = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem('calendarEvents'));
+            if (Array.isArray(saved)) events = saved;
+        } catch (e) {
+            events = [];
+        }
         let currentEventId = null;
 
-        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const daysOfWeek = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
         function renderCalendar() {
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
 
             // Update header
+            const monthLabel = new Date(year, month, 1)
+                .toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
             document.getElementById('currentMonth').textContent =
-                new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
 
             const calendar = document.getElementById('calendar');
             calendar.innerHTML = '';
@@ -333,9 +368,6 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const daysInPrevMonth = new Date(year, month, 0).getDate();
 
-            const today = new Date();
-            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
-
             // Add previous month's trailing days
             for (let i = firstDay - 1; i >= 0; i--) {
                 const day = daysInPrevMonth - i;
@@ -345,10 +377,10 @@
 
             // Add current month's days
             for (let day = 1; day <= daysInMonth; day++) {
+                // [LỖI 7] Gốc chỉ tô 'today' ở đây (chỉ ô của tháng đang xem), nên hôm nay
+                //   nằm ở ô tháng kề thì không được tô nổi.
+                // [SỬA] Việc tô 'today' chuyển vào createDayCell cho mọi ô.
                 const cell = createDayCell(day, year, month, false);
-                if (isCurrentMonth && day === today.getDate()) {
-                    cell.classList.add('today');
-                }
                 calendar.appendChild(cell);
             }
 
@@ -371,10 +403,28 @@
             dayNumber.textContent = day;
             cell.appendChild(dayNumber);
 
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            // [LỖI 3] Gốc: const dateStr = `${year}-${month + 1}-${day}` với month = -1 hoặc 12.
+            //   Tháng 1 -> ô tháng trước ra "2026-00-30"; tháng 12 -> ô tháng sau ra "2026-13-02".
+            //   Sự kiện không hiện ở các ô đó, bấm vào mở form với ngày không hợp lệ.
+            // [SỬA] new Date(year, month, day) tự xử lý tháng -1 / 12 và việc qua năm.
+            const real = new Date(year, month, day);
+            const dateStr = `${real.getFullYear()}-` +
+                `${String(real.getMonth() + 1).padStart(2, '0')}-` +
+                `${String(real.getDate()).padStart(2, '0')}`;
+
+            // [LỖI 7] (tiếp) Tô nổi hôm nay cho MỌI ô, kể cả ô thuộc tháng kề.
+            const n = new Date();
+            const todayStr = `${n.getFullYear()}-` +
+                `${String(n.getMonth() + 1).padStart(2, '0')}-` +
+                `${String(n.getDate()).padStart(2, '0')}`;
+            if (dateStr === todayStr) cell.classList.add('today');
 
             // Add events for this day
-            const dayEvents = events.filter(e => e.date === dateStr);
+            // [LỖI 5] Gốc: events.filter(...) giữ nguyên thứ tự thêm vào, không theo giờ.
+            // [SỬA] Sắp xếp theo giờ; sự kiện không có giờ ('99:99') nằm cuối ngày.
+            const dayEvents = events
+                .filter(e => e.date === dateStr)
+                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
             dayEvents.forEach(event => {
                 const eventEl = document.createElement('div');
                 eventEl.className = 'event';
@@ -392,7 +442,7 @@
 
         function openAddEventModal(date) {
             currentEventId = null;
-            document.getElementById('modalTitle').textContent = 'Add Event';
+            document.getElementById('modalTitle').textContent = 'Thêm sự kiện';
             document.getElementById('eventTitle').value = '';
             document.getElementById('eventDate').value = date;
             document.getElementById('eventTime').value = '';
@@ -414,11 +464,17 @@
 
             currentEventId = eventId;
             const details = document.getElementById('eventDetails');
+            // [LỖI 2] XSS. Gốc chèn event.title / event.description thẳng vào innerHTML.
+            //   Nhập <img src=x onerror=...> làm tiêu đề là script chạy được.
+            // [SỬA] Escape ký tự đặc biệt HTML trước khi chèn.
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
             details.innerHTML = `
-                <p><strong>Title:</strong> ${event.title}</p>
-                <p><strong>Date:</strong> ${new Date(event.date + 'T00:00:00').toLocaleDateString()}</p>
-                ${event.time ? `<p><strong>Time:</strong> ${event.time}</p>` : ''}
-                ${event.description ? `<p><strong>Description:</strong> ${event.description}</p>` : ''}
+                <p><strong>Tiêu đề:</strong> ${esc(event.title)}</p>
+                <p><strong>Ngày:</strong> ${new Date(event.date + 'T00:00:00').toLocaleDateString('vi-VN')}</p>
+                ${event.time ? `<p><strong>Giờ:</strong> ${esc(event.time)}</p>` : ''}
+                ${event.description ? `<p><strong>Mô tả:</strong> ${esc(event.description)}</p>` : ''}
             `;
             document.getElementById('viewEventModal').classList.add('active');
         }
@@ -428,7 +484,7 @@
             if (!event) return;
 
             closeViewModal();
-            document.getElementById('modalTitle').textContent = 'Edit Event';
+            document.getElementById('modalTitle').textContent = 'Sửa sự kiện';
             document.getElementById('eventTitle').value = event.title;
             document.getElementById('eventDate').value = event.date;
             document.getElementById('eventTime').value = event.time || '';
@@ -437,7 +493,7 @@
         }
 
         function deleteEvent() {
-            if (confirm('Are you sure you want to delete this event?')) {
+            if (confirm('Bạn có chắc muốn xóa sự kiện này không?')) {
                 events = events.filter(e => e.id !== currentEventId);
                 saveEvents();
                 closeViewModal();
@@ -448,9 +504,13 @@
         document.getElementById('eventForm').onsubmit = (e) => {
             e.preventDefault();
 
+            // [LỖI 6] 'required' không chặn được chuỗi toàn dấu cách -> sự kiện tiêu đề trống.
+            // [SỬA] Kiểm tra sau khi trim() và dùng giá trị đã trim khi lưu.
+            if (!document.getElementById('eventTitle').value.trim()) return;
+
             const eventData = {
                 id: currentEventId || Date.now(),
-                title: document.getElementById('eventTitle').value,
+                title: document.getElementById('eventTitle').value.trim(),
                 date: document.getElementById('eventDate').value,
                 time: document.getElementById('eventTime').value,
                 description: document.getElementById('eventDescription').value
@@ -458,7 +518,13 @@
 
             if (currentEventId) {
                 const index = events.findIndex(e => e.id === currentEventId);
-                events[index] = eventData;
+                // [LỖI 8] Nếu không tìm thấy (index = -1), gốc ghi vào events[-1] làm hỏng mảng.
+                // [SỬA] Chỉ ghi đè khi tìm thấy; nếu không thì thêm như sự kiện mới.
+                if (index !== -1) {
+                    events[index] = eventData;
+                } else {
+                    events.push(eventData);
+                }
             } else {
                 events.push(eventData);
             }
@@ -472,13 +538,16 @@
             localStorage.setItem('calendarEvents', JSON.stringify(events));
         }
 
+        // [LỖI 1] Gốc dùng currentDate.setMonth(getMonth() ± 1). setMonth giữ nguyên số ngày:
+        //   đang ở ngày 31 mà sang tháng 30 ngày thì tràn sang tháng sau nữa (31/1 -> Next ra tháng 3).
+        // [SỬA] Luôn tạo ngày mới với ngày = 1 nên không bao giờ tràn tháng.
         function previousMonth() {
-            currentDate.setMonth(currentDate.getMonth() - 1);
+            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
             renderCalendar();
         }
 
         function nextMonth() {
-            currentDate.setMonth(currentDate.getMonth() + 1);
+            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
             renderCalendar();
         }
 
@@ -486,6 +555,14 @@
             currentDate = new Date();
             renderCalendar();
         }
+
+        // [CẢI TIẾN] Phím Esc đóng hộp thoại (gốc chỉ đóng được bằng nút bấm).
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeViewModal();
+            }
+        });
 
         // Initialize calendar
         renderCalendar();
