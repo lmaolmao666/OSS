@@ -1,571 +1,1146 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch đơn giản</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch nuôi thú cưng</title>
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--ink:#1d1b2e;--mut:#6b6a7b;--line:#e3e4ec;--red:#d63a2f;--gold:#f2b632;--ev:#1f7a8c;--oth:#f8f8fb;--today:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#15141f;--card:#1f1e2c;--ink:#eeeef6;--mut:#9a99ad;--line:#33324a;--oth:#1a1928;--today:#3b3115;--ev:#2c9db3}}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(var(--tint,transparent),var(--tint,transparent)),var(--bg);color:var(--ink);padding:14px;line-height:1.45;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;display:grid;gap:12px;position:relative;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pet{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:14px;align-items:center}
+.stage{text-align:center;position:relative}
+.pe{display:inline-block;line-height:1;animation:bob 2s ease-in-out infinite}
+.s0{font-size:50px}.s1{font-size:56px}.s2{font-size:76px}.s3{font-size:92px}
+.crown{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:26px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.pe{animation:none}}
+.say{background:var(--today);border-radius:10px;padding:6px 10px;font-size:13px;margin-top:6px}
+.quote-box{padding:10px 14px;font-size:14px;display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--gold) 14%,var(--card));border-left:4px solid var(--gold)}
+.quote-box b{color:var(--red);white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.lab{width:64px;font-size:13px;color:var(--mut)}
+.bar{flex:1;min-width:100px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .3s}
+.no i{background:#e8833a}.vui i{background:#d6479a}.xp i{background:var(--ev)}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:var(--ev)}.btn.p{background:var(--red);border-color:var(--red);color:#fff}.btn.d{background:#b3261e;border-color:#b3261e;color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav h2{font-size:19px;flex:1;min-width:130px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dh{background:var(--oth);padding:7px;text-align:center;font-weight:700;font-size:13px;color:var(--mut)}
+.cell{background:var(--card);min-height:96px;padding:5px;cursor:pointer;position:relative;min-width:0}
+.cell:hover{background:var(--oth)}.cell.o{background:var(--oth);color:var(--mut)}.cell.t{background:var(--today)}
+.cell.t .n{background:var(--red);color:#fff}
+.n{font-weight:700;font-size:13px;display:inline-flex;width:25px;height:25px;border-radius:50%;align-items:center;justify-content:center}
+.hol{display:block;font-size:10px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{background:var(--ev);color:#fff;font-size:12px;padding:2px 6px;margin-top:2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.done{opacity:.55;text-decoration:line-through}
+.more{font-size:11px;color:var(--mut);margin-top:2px}
+.sc{position:absolute;top:3px;right:4px;font-size:15px}
+.modal{display:none;position:fixed;inset:0;background:rgba(10,10,20,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.mc{background:var(--card);color:var(--ink);border-radius:12px;padding:18px;width:100%;max-width:470px;max-height:90vh;overflow:auto}
+.mc h2{font-size:18px}.mut{color:var(--mut);font-size:13px}
+.dq-box{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--today);font-size:13px;font-style:italic;border-left:3px solid var(--gold)}
+.item{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.item span{flex:1;min-width:0;overflow-wrap:anywhere}.item.done span{text-decoration:line-through;color:var(--mut)}
+.fg{margin-top:9px}.fg label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:56px;resize:vertical}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts .btn{text-align:left}.opts .ok{background:#1e8e4e;color:#fff;border-color:#1e8e4e}.opts .no2{background:#b3261e;color:#fff;border-color:#b3261e}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pick .btn{font-size:38px;padding:10px 4px;text-align:center}.pick small{display:block;font-size:12px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:grid;gap:6px;z-index:99;pointer-events:none}
+#toast div{background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px}
+@media(max-width:640px){.pet{grid-template-columns:1fr}.cell{min-height:62px;padding:3px}.hol,.more{display:none}.ev{font-size:0;height:6px;width:6px;padding:0;display:inline-block;border-radius:50%;margin-right:2px}}
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f5f5f5;
-            padding: 20px;
-        }
+/* Giao diện theo mùa (mở khóa trong cửa hàng) */
+:root[data-theme=xuan]{--red:#e0527a;--ev:#c2457a;--gold:#f2b632;--tint:rgba(240,120,160,.16)}
+:root[data-theme=do]{--red:#c8102e;--ev:#c8102e;--gold:#ffcd00;--tint:rgba(255,205,0,.14)}
+:root[data-theme=he]{--red:#ef6c00;--ev:#0288d1;--gold:#ffb300;--tint:rgba(2,136,209,.12)}
+:root[data-theme=thu]{--red:#b5651d;--ev:#a0522d;--gold:#e0a030;--tint:rgba(224,160,48,.16)}
+:root[data-theme=tet]{--red:#d4141c;--ev:#c0392b;--gold:#ffd54a;--tint:rgba(214,20,28,.12)}
+:root[data-theme=mua]{--red:#2e9e6b;--ev:#2e8b6e;--gold:#a8d08d;--tint:rgba(80,180,120,.14)}
+:root[data-theme=bien]{--red:#0aa5b5;--ev:#0b7fa8;--gold:#ffd166;--tint:rgba(0,170,200,.14)}
+:root[data-theme=trungthu]{--red:#e8590c;--ev:#c2410c;--gold:#ffc53d;--tint:rgba(255,170,40,.16)}
+:root[data-theme=lua]{--red:#b8860b;--ev:#7a8f1f;--gold:#e6c14a;--tint:rgba(220,190,60,.18)}
+:root[data-theme=noel]{--red:#c62828;--ev:#2e7d32;--gold:#ffd54a;--tint:rgba(46,125,50,.12)}
+:root[data-theme=dong]{--red:#3d6fb5;--ev:#3d6fb5;--gold:#9cc6f0;--tint:rgba(120,170,230,.16)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#fx span{position:absolute;top:-40px;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+.cell.h{background:color-mix(in srgb,var(--red) 11%,var(--card))}
+.cell.h .hol{font-weight:700;font-size:11px}
+.sf{position:absolute;bottom:3px;right:4px;font-size:14px}
+.dh.now{color:var(--red);background:color-mix(in srgb,var(--gold) 28%,var(--oth));position:relative;z-index:1;
+ box-shadow:inset 0 -3px 0 var(--red),0 0 10px 1px var(--gold);animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 -3px 0 var(--red),0 0 22px 5px var(--gold)}}
+@media(prefers-reduced-motion:reduce){.dh.now{animation:none}}
+.dh.hv{color:var(--ev);background:color-mix(in srgb,var(--ev) 15%,var(--oth))}
+.acc{position:absolute;top:0;right:12%;font-size:30px;line-height:1}
+.it2{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.it2 span{flex:1;min-width:0}.it2 small{display:block;color:var(--mut);font-size:12px}
+.mc h3{font-size:14px;margin:14px 0 2px}
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .header {
-            background: #2c3e50;
-            color: white;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header h1 {
-            font-size: 24px;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .nav-buttons button {
-            background: #34495e;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .nav-buttons button:hover {
-            background: #415b76;
-        }
-
-        .current-month {
-            font-size: 18px;
-            font-weight: bold;
-            margin: 0 10px;
-        }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 1px;
-            background: #e0e0e0;
-            border: 1px solid #e0e0e0;
-        }
-
-        .day-header {
-            background: #ecf0f1;
-            padding: 12px;
-            text-align: center;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .day-cell {
-            background: white;
-            min-height: 100px;
-            padding: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .day-cell:hover {
-            background: #f8f9fa;
-        }
-
-        .day-cell.other-month {
-            background: #fafafa;
-            color: #999;
-        }
-
-        .day-number {
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 4px;
-        }
-
-        .day-cell.today .day-number {
-            background: #3498db;
-            color: white;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .event {
-            background: #3498db;
-            color: white;
-            padding: 4px 6px;
-            margin: 2px 0;
-            border-radius: 3px;
-            font-size: 12px;
-            cursor: pointer;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .event:hover {
-            background: #2980b9;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .modal-content h2 {
-            margin-bottom: 20px;
-            color: #2c3e50;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            color: #2c3e50;
-            font-weight: 500;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-
-        .form-group textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .btn-primary {
-            background: #3498db;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #2980b9;
-        }
-
-        .btn-danger {
-            background: #e74c3c;
-            color: white;
-        }
-
-        .btn-danger:hover {
-            background: #c0392b;
-        }
-
-        .btn-secondary {
-            background: #95a5a6;
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background: #7f8c8d;
-        }
-
-        .event-details {
-            margin-bottom: 20px;
-        }
-
-        .event-details p {
-            margin-bottom: 10px;
-            color: #2c3e50;
-        }
-
-        .event-details strong {
-            display: inline-block;
-            width: 100px;
-        }
-
-        /* [CẢI TIẾN 8] File gốc KHÔNG có @media nào dù mô tả là responsive:
-           trên điện thoại 7 cột x min-height 100px rất chật.
-           [SỬA] Thêm media query cho màn hình <= 640px. */
-        @media (max-width: 640px) {
-            body { padding: 8px; }
-            .header { flex-direction: column; gap: 12px; }
-            .day-cell { min-height: 64px; padding: 4px; }
-            .day-header { padding: 8px 2px; font-size: 12px; }
-            .event { font-size: 10px; padding: 2px 4px; }
-        }
-    </style>
+/* Thú cưng theo mùa đi lang thang trên màn hình */
+#roam{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10;--ps:38px;--pf:30px}
+@media(max-width:640px){#roam{--ps:30px;--pf:24px}}
+.rp{position:absolute;left:0;top:0;width:var(--ps);height:var(--ps);pointer-events:auto;cursor:pointer;will-change:transform;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rp .fl{display:block}
+.rp .b{display:block;font-size:var(--pf);line-height:var(--ps);text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.rp[data-a=hop] .b{animation:hop .45s ease-in-out infinite}
+.rp[data-a=flap] .b{animation:flap .35s ease-in-out infinite}
+.rp[data-a=pop] .b{animation:pop .5s}
+@keyframes hop{50%{transform:translateY(-8px)}}
+@keyframes flap{50%{transform:scale(1.1,.9)}}
+@keyframes pop{30%{transform:scale(1.5) rotate(-12deg)}65%{transform:scale(.9)}}
+.rp i{position:absolute;top:-6px;right:-4px;font-size:12px;font-style:normal;pointer-events:none;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.3;transform:scale(.7)}}
+.rs{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.rs.l{left:0;transform:none}.rs.r{left:auto;right:0;transform:none}.rs.dn{bottom:auto;top:100%;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.rp .b,.rp i{animation:none!important}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Lịch</h1>
-            <div class="nav-buttons">
-                <button onclick="previousMonth()">Tháng trước</button>
-                <span class="current-month" id="currentMonth"></span>
-                <button onclick="nextMonth()">Tháng sau</button>
-                <button onclick="goToToday()">Hôm nay</button>
-            </div>
-        </div>
-        <div class="calendar-grid" id="calendar"></div>
-    </div>
+<div id="fx" aria-hidden="true"></div>
+<div id="roam" aria-hidden="true"></div>
+<div class="wrap">
+ <div class="card pet">
+  <div class="stage"><span class="crown" id="cr"></span><span class="acc" id="ac"></span><span class="pe s0" id="pe">🥚</span><div class="say" id="say"></div></div>
+  <div>
+   <div class="row" style="margin:0"><b id="pn"></b><span class="mut" id="ps"></span><span style="margin-left:auto">🪙 <b id="co"></b> xu</span></div>
+   <div class="row"><span class="lab">Độ no</span><div class="bar no"><i id="bn"></i></div></div>
+   <div class="row"><span class="lab">Vui vẻ</span><div class="bar vui"><i id="bv"></i></div></div>
+   <div class="row"><span class="lab">Lớn lên</span><div class="bar xp"><i id="bx"></i></div><span class="mut" id="xt"></span></div>
+   <div class="row"><button class="btn p" id="fd">Cho ăn (5 xu)</button><button class="btn" id="pl">Chơi cùng</button><button class="btn" id="rq">Đố vui lịch sử</button><button class="btn" id="fq">💡 Câu hỏi vui hôm nay</button><button class="btn" id="sh">🛒 Cửa hàng</button></div>
+  </div>
+ </div>
+ <div class="card quote-box" id="qb"><b>📜 Danh ngôn hôm nay:</b><span id="qt"></span></div>
+ <div class="nav">
+  <button class="btn" id="pv" aria-label="Tháng trước">‹</button><h2 id="cm" aria-live="polite"></h2>
+  <button class="btn" id="nx" aria-label="Tháng sau">›</button><button class="btn" id="td">Hôm nay</button><button class="btn" id="dm">🎨 Xem thử giao diện</button><button class="btn" id="mu" aria-pressed="false">🔇 Bật nhạc</button><input type="range" id="muv" min="0" max="100" aria-label="Âm lượng nhạc" title="Âm lượng" style="width:90px;padding:0">
+ </div>
+ <div class="grid" id="cal"></div>
+ <p class="mut">📜 là ngày có câu đố lịch sử (bấm vào ngày đó để hiện câu đố). Ô nền đỏ nhạt là ngày lễ. Lịch chưa có ngày lễ âm lịch như Tết và Giỗ Tổ.</p>
+</div>
 
-    <!-- Add/Edit Event Modal -->
-    <div class="modal" id="eventModal">
-        <div class="modal-content">
-            <h2 id="modalTitle">Thêm sự kiện</h2>
-            <form id="eventForm">
-                <div class="form-group">
-                    <label for="eventTitle">Tiêu đề sự kiện</label>
-                    <input type="text" id="eventTitle" required>
-                </div>
-                <div class="form-group">
-                    <label for="eventDate">Ngày</label>
-                    <input type="date" id="eventDate" required>
-                </div>
-                <div class="form-group">
-                    <label for="eventTime">Giờ (không bắt buộc)</label>
-                    <input type="time" id="eventTime">
-                </div>
-                <div class="form-group">
-                    <label for="eventDescription">Mô tả (không bắt buộc)</label>
-                    <textarea id="eventDescription"></textarea>
-                </div>
-                <div class="button-group">
-                    <button type="submit" class="btn btn-primary">Lưu</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Hủy</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<div class="modal" id="m1"><div class="mc" role="dialog" aria-modal="true" aria-labelledby="dt">
+ <h2 id="dt"></h2><div class="mut" id="dh"></div>
+ <div class="dq-box" id="dqx"></div>
+ <div class="acts"><button class="btn p" id="dq" hidden>📜 Câu đố ngày này</button><button class="btn" id="df"></button></div>
+ <div id="dl"></div>
+ <div class="fg"><label for="et">Tiêu đề</label><input id="et" maxlength="80"></div>
+ <div class="fg"><label for="ei">Giờ (không bắt buộc)</label><input id="ei" type="time"></div>
+ <div class="fg"><label for="ed">Ghi chú (không bắt buộc)</label><textarea id="ed"></textarea></div>
+ <div class="acts"><button class="btn p" id="sv">Thêm sự kiện</button><button class="btn" data-x>Đóng</button></div>
+</div></div>
 
-    <!-- View Event Modal -->
-    <div class="modal" id="viewEventModal">
-        <div class="modal-content">
-            <h2>Chi tiết sự kiện</h2>
-            <div class="event-details" id="eventDetails"></div>
-            <div class="button-group">
-                <button class="btn btn-primary" onclick="editEvent()">Sửa</button>
-                <button class="btn btn-danger" onclick="deleteEvent()">Xóa</button>
-                <button class="btn btn-secondary" onclick="closeViewModal()">Đóng</button>
-            </div>
-        </div>
-    </div>
+<div class="modal" id="m2"><div class="mc" role="dialog" aria-modal="true" aria-labelledby="qh">
+ <h2 id="qh">Đố vui lịch sử</h2><p id="qq" style="margin-top:8px;font-weight:600"></p>
+ <div class="opts" id="qo"></div><p id="qf" class="mut" style="margin-top:10px;min-height:20px"></p>
+ <div class="acts"><button class="btn p" id="qn" hidden>Câu khác</button><button class="btn" id="qd" hidden>Xem việc trong ngày</button><button class="btn" data-x>Đóng</button></div>
+</div></div>
 
-    <script>
-        /* =====================================================================
-           DANH SÁCH LỖI ĐÃ SỬA (tìm "[LỖI n]" để thấy chỗ sửa trong code)
-           [LỖI 1] Chuyển tháng bị nhảy (31/1 bấm Next ra tháng 3)  -> previousMonth/nextMonth
-           [LỖI 2] XSS: tiêu đề/mô tả chèn thẳng vào innerHTML       -> viewEvent
-           [LỖI 3] Ô tháng trước/sau sai ngày (tháng 00, tháng 13)    -> createDayCell
-           [LỖI 4] localStorage hỏng làm trắng cả trang               -> khai báo events
-           [LỖI 5] Sự kiện trong ngày chưa sắp xếp theo giờ           -> createDayCell
-           [LỖI 6] Tiêu đề toàn dấu cách vẫn lưu được                 -> onsubmit
-           [LỖI 7] Hôm nay không được tô nổi ở ô của tháng kề         -> createDayCell
-           [LỖI 8] events[-1] khi sửa sự kiện không còn tồn tại       -> onsubmit
-           [CẢI TIẾN] Phím Esc đóng hộp thoại; CSS responsive cho điện thoại
-           ===================================================================== */
-        let currentDate = new Date();
+<div class="modal" id="m3"><div class="mc" role="dialog" aria-modal="true" aria-labelledby="ph">
+ <h2 id="ph">Chọn người bạn đồng hành</h2><p class="mut">Thú bắt đầu từ một quả trứng. Hãy chăm sóc để nó lớn lên.</p>
+ <div class="pick" id="pk"></div>
+</div></div>
+<div class="modal" id="m4"><div class="mc" role="dialog" aria-modal="true" aria-labelledby="sh2">
+ <h2 id="sh2">Cửa hàng</h2><p class="mut">Bạn có 🪙 <b id="shc"></b> xu. Kiếm xu bằng việc trong lịch và câu đố.</p>
+ <label class="it2"><input type="checkbox" id="sa" style="width:auto"><span>Tự đổi giao diện theo tháng đang xem (chỉ giao diện đã mở khóa)</span></label>
+ <div id="sl"></div>
+ <div class="acts"><button class="btn" data-x>Đóng</button></div>
+</div></div>
+<div id="toast" role="status"></div>
 
-        // [LỖI 4] Gốc: let events = JSON.parse(localStorage.getItem('calendarEvents')) || [];
-        //   JSON.parse ném lỗi nếu dữ liệu hỏng -> script dừng, trang không vẽ được lịch.
-        // [SỬA] Bọc try/catch và chỉ nhận dữ liệu nếu là mảng.
-        let events = [];
-        try {
-            const saved = JSON.parse(localStorage.getItem('calendarEvents'));
-            if (Array.isArray(saved)) events = saved;
-        } catch (e) {
-            events = [];
-        }
-        let currentEventId = null;
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dk=d=>d.getDate()+'-'+(d.getMonth()+1);
+const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+const HOL={'3-2':'Thành lập Đảng','7-5':'Chiến thắng Điện Biên Phủ','19-5':'Sinh nhật Bác Hồ','27-7':'Thương binh liệt sĩ','19-8':'Cách mạng tháng Tám','10-10':'Giải phóng Thủ đô','22-12':'Quân đội nhân dân VN','1-1':'Tết Dương lịch','14-2':'Valentine','8-3':'Quốc tế Phụ nữ','30-4':'Giải phóng miền Nam','1-5':'Quốc tế Lao động','1-6':'Thiếu nhi','2-9':'Quốc khánh','20-10':'Phụ nữ Việt Nam','20-11':'Nhà giáo Việt Nam','25-12':'Giáng sinh'};
+const PETS={rong:['🐲','Rồng con'],rua:['🐢','Rùa vàng'],meo:['🐱','Mèo']};
+const STG=['Trứng','Thú con','Trưởng thành','Thần thú'],TH=[15,80,200];
 
-        const daysOfWeek = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+/* 365 câu danh ngôn cho mỗi ngày trong năm */
+const QUOTES=[
+"Hành trình vạn dặm bắt đầu từ một bước chân. — Lão Tử",
+"Mỗi ngày mới là một cơ hội để trở nên tốt hơn hôm qua.",
+"Đừng chờ đợi cơ hội, hãy tự tạo ra nó.",
+"Học hỏi là hành trang tốt nhất cho tương lai.",
+"Kiên nhẫn là chìa khóa mở cánh cửa thành công.",
+"Thành công là tổng hợp của những nỗ lực nhỏ lặp lại mỗi ngày.",
+"Hãy sống như thể hôm nay là ngày đầu tiên của phần đời còn lại.",
+"Điều quan trọng không phải là bạn đi nhanh bao nhiêu, mà là bạn không dừng lại.",
+"Sự tử tế không bao giờ là lãng phí.",
+"Cười nhiều hơn, lo ít đi.",
+"Thất bại chỉ là bước đệm cho thành công tiếp theo.",
+"Tin vào chính mình là bước đầu tiên của mọi thành tựu.",
+"Thời gian là tài sản quý giá nhất, hãy dùng nó thật khôn ngoan.",
+"Muốn đi nhanh hãy đi một mình, muốn đi xa hãy đi cùng nhau.",
+"Biết đủ là giàu, biết dừng là khôn.",
+"Mọi việc đều khó trước khi trở nên dễ dàng.",
+"Hãy biết ơn những gì bạn đang có trong khi theo đuổi điều bạn muốn.",
+"Sức mạnh thực sự nằm ở sự bình tĩnh.",
+"Đọc sách là cách trò chuyện với những bộ óc vĩ đại nhất.",
+"Đừng so sánh chương 1 của mình với chương 20 của người khác.",
+"Hạnh phúc là một hành trình, không phải điểm đến.",
+"Người giỏi nhất là người không ngừng học hỏi.",
+"Nơi nào có ý chí, nơi đó có con đường.",
+"Hôm nay bạn làm gì sẽ quyết định ngày mai bạn trở thành ai.",
+"Một lời động viên có thể thay đổi cả một ngày của ai đó.",
+"Đừng sợ thay đổi, sợ là bạn mãi giậm chân tại chỗ.",
+"Hãy làm việc chăm chỉ trong im lặng, để thành công lên tiếng.",
+"Trí tuệ bắt đầu từ sự tò mò.",
+"Tha thứ cho người khác cũng là giải thoát cho chính mình.",
+"Không bao giờ là quá muộn để bắt đầu lại.",
+"Hãy trân trọng từng khoảnh khắc bình thường.",
+"Nụ cười là ngôn ngữ chung của nhân loại.",
+"Cố gắng hết sức mình là chiến thắng lớn nhất.",
+"Giấc mơ không tự thành hiện thực nếu bạn chỉ ngủ.",
+"Sự chân thành luôn chạm đến trái tim.",
+"Học cách lắng nghe nhiều hơn nói.",
+"Khó khăn hôm nay là sức mạnh của ngày mai.",
+"Hãy giữ cho tâm trí luôn cởi mở.",
+"Người biết tự chủ là người mạnh mẽ nhất.",
+"Tình bạn chân thành là kho báu vô giá.",
+"Đừng để nỗi sợ hãi quyết định tương lai của bạn.",
+"Mỗi vết sẹo đều kể một câu chuyện về sự trưởng thành.",
+"Làm tốt những việc nhỏ sẽ tạo nên kết quả lớn.",
+"Sống chậm lại để cảm nhận vẻ đẹp quanh mình.",
+"Sự kỷ luật tạo nên tự do.",
+"Không có áp lực, không có kim cương.",
+"Hãy là phiên bản tốt nhất của chính bạn.",
+"Niềm tin có thể dời cả núi.",
+"Chia sẻ niềm vui, niềm vui sẽ nhân đôi.",
+"Biết lắng nghe chính mình là điều rất quan trọng.",
+"Mỗi buổi sáng là một trang giấy trắng.",
+"Đừng từ bỏ chỉ vì mọi thứ đang khó khăn.",
+"Sự sáng tạo sinh ra từ sự tự do suy nghĩ.",
+"Tôn trọng người khác là tôn trọng chính mình.",
+"Hãy chọn lạc quan mỗi khi có thể.",
+"Kinh nghiệm là người thầy nghiêm khắc nhưng tận tâm nhất.",
+"Cuộc sống không hoàn hảo nhưng luôn đáng sống.",
+"Hãy đầu tư vào bản thân, đó là khoản đầu tư sinh lời nhất.",
+"Một cái ôm ấm áp nói thay ngàn lời.",
+"Đừng chỉ tồn tại, hãy thực sự sống.",
+"Giữ lời hứa là cách xây dựng niềm tin bền vững.",
+"Cái đẹp nằm trong mắt người nhìn.",
+"Thành thật với bản thân là điều khó nhất nhưng cần thiết nhất.",
+"Hạnh phúc bắt nguồn từ những điều giản dị.",
+"Mỗi ngày học một điều mới, sau một năm bạn sẽ khác xa.",
+"Thái độ tích cực thu hút những điều tích cực.",
+"Hãy tha thứ cho những lỗi lầm cũ để tiến về phía trước.",
+"Kiên trì là sức mạnh thầm lặng của người thành công.",
+"Biết nói lời cảm ơn đúng lúc.",
+"Đừng đánh giá một cuốn sách qua trang bìa.",
+"Tình yêu thương làm cho thế giới trở nên dịu dàng hơn.",
+"Nỗ lực hôm nay là món quà cho tương lai.",
+"Hãy biết nói 'không' khi cần thiết.",
+"Mọi cơn bão rồi sẽ qua, bầu trời lại sáng.",
+"Sự tập trung biến năng lượng thành kết quả.",
+"Đừng chờ hoàn hảo mới bắt đầu.",
+"Học từ quá khứ, sống cho hiện tại, hy vọng vào tương lai.",
+"Mỗi người bạn gặp đều dạy cho bạn một điều gì đó.",
+"Sức khỏe là nền tảng của mọi ước mơ.",
+"Hãy sống tử tế ngay cả khi không ai nhìn thấy.",
+"Suy nghĩ tích cực tạo nên cuộc sống tích cực.",
+"Khởi đầu mới thường ẩn sau một kết thúc.",
+"Biết lắng nghe góp ý là dấu hiệu của sự trưởng thành.",
+"Đừng để quá khứ kìm hãm bước chân bạn.",
+"Thời gian chữa lành hầu hết mọi vết thương.",
+"Hãy tự hào về những bước tiến nhỏ của mình.",
+"Mục tiêu rõ ràng giúp đường đi sáng hơn.",
+"Lòng biết ơn biến những gì ta có thành đủ đầy.",
+"Người bi quan thấy khó khăn trong cơ hội, người lạc quan thấy cơ hội trong khó khăn.",
+"Hãy gieo hạt giống tốt mỗi ngày.",
+"Sự giản dị là đỉnh cao của sự tinh tế.",
+"Cần cù bù thông minh.",
+"Mỗi ngày hãy làm ít nhất một việc khiến bạn mỉm cười.",
+"Đừng sợ hỏi khi bạn chưa biết.",
+"Tâm an thì đời an.",
+"Một ý tưởng nhỏ có thể tạo nên thay đổi lớn.",
+"Hãy đối xử với người khác theo cách bạn muốn được đối xử.",
+"Giữ vững niềm tin giữa những ngày giông bão.",
+"Chiến thắng bản thân là chiến thắng vĩ đại nhất.",
+"Hãy luôn để lòng mình rộng mở với những điều mới.",
+"Sự kiên nhẫn giúp mọi thứ chín muồi đúng lúc.",
+"Cuộc đời là những chuyến đi, hãy tận hưởng hành trình.",
+"Đừng phí thời gian vào những điều bạn không thể kiểm soát.",
+"Một nụ cười có giá trị hơn ngàn lời phàn nàn.",
+"Biết quản lý thời gian là biết quản lý cuộc đời.",
+"Hãy luôn trung thực trong lời nói và việc làm.",
+"Thất bại dạy ta nhiều hơn thành công.",
+"Gia đình là điểm tựa vững chắc nhất.",
+"Hãy chăm sóc tâm hồn bạn như chăm sóc cơ thể.",
+"Sức mạnh của tập thể lớn hơn tổng sức mạnh từng cá nhân.",
+"Không gì là không thể với một trái tim quyết tâm.",
+"Hãy học cách buông bỏ những điều không thuộc về mình.",
+"Đam mê là ngọn lửa thắp sáng con đường.",
+"Đừng ngại thử những điều mình chưa từng làm.",
+"Một người thầy giỏi có thể thay đổi cả cuộc đời học trò.",
+"Hãy giữ cho ước mơ của bạn luôn xanh.",
+"Sự khiêm tốn là dấu hiệu của người hiểu biết.",
+"Làm việc thông minh cũng quan trọng như làm việc chăm chỉ.",
+"Hãy dành thời gian cho những người bạn yêu thương.",
+"Bình minh luôn đẹp nhất sau đêm dài.",
+"Chậm mà chắc còn hơn nhanh mà vội.",
+"Hãy tin rằng những điều tốt đẹp đang đến.",
+"Mỗi lựa chọn đều mang lại một bài học.",
+"Tự tin không phải là biết hết mọi thứ, mà là dám đối mặt.",
+"Sự chia sẻ làm vơi đi nỗi buồn.",
+"Đừng để cơn giận điều khiển lời nói của bạn.",
+"Hãy luôn giữ tinh thần học hỏi suốt đời.",
+"Một việc tốt mỗi ngày làm cuộc đời thêm ý nghĩa.",
+"Kỷ luật bản thân giúp bạn đi xa hơn cảm hứng nhất thời.",
+"Hãy trân quý những người luôn bên bạn lúc khó khăn.",
+"Cuộc sống trở nên nhẹ nhàng hơn khi ta bớt kỳ vọng quá mức.",
+"Tri thức là ánh sáng soi đường.",
+"Hãy biến nỗi buồn thành động lực.",
+"Sự chuẩn bị tốt là một nửa thành công.",
+"Đừng sợ bị từ chối, đó chỉ là một lời đáp khác.",
+"Hãy luôn biết ơn cha mẹ và những người đi trước.",
+"Mỗi khoảnh khắc hiện tại đều là món quà.",
+"Người biết cười vào khó khăn là người khó bị đánh bại.",
+"Tập trung vào giải pháp thay vì vấn đề.",
+"Hãy viết ra mục tiêu để dễ theo đuổi hơn.",
+"Lòng dũng cảm không phải là không sợ, mà là vẫn bước đi dù sợ.",
+"Đừng quên nghỉ ngơi khi bạn cảm thấy mệt mỏi.",
+"Sự hài hước giúp vượt qua những ngày căng thẳng.",
+"Hãy luôn giữ lời hứa với chính mình.",
+"Cuộc đời ngắn ngủi, hãy yêu thương thật nhiều.",
+"Mỗi cuốn sách mở ra một thế giới mới.",
+"Hãy làm chủ cảm xúc của bạn.",
+"Tương lai thuộc về những ai tin vào vẻ đẹp của giấc mơ.",
+"Sự gọn gàng mang lại tâm trí thông thoáng.",
+"Đừng ngừng mơ mộng dù bạn ở bất kỳ tuổi nào.",
+"Lắng nghe thiên nhiên để tìm lại sự cân bằng.",
+"Hãy thưởng cho bản thân sau mỗi lần hoàn thành mục tiêu.",
+"Tình yêu thương không cần lý do.",
+"Sáng suốt trong lời nói, cẩn trọng trong hành động.",
+"Mỗi ngày không cười là một ngày lãng phí.",
+"Đừng bao giờ đánh giá thấp sức mạnh của một thói quen tốt.",
+"Hãy sống thật với cảm xúc của chính mình.",
+"Thế giới rộng lớn, hãy luôn giữ lòng tò mò.",
+"Cơ hội thường đến dưới dạng công việc khó khăn.",
+"Hãy bảo vệ sự bình yên trong tâm trí bạn.",
+"Đi qua ngày mưa mới biết quý ngày nắng.",
+"Mỗi thành công lớn đều bắt đầu từ một quyết định nhỏ.",
+"Hãy biết ơn cả những người từng làm ta tổn thương vì họ dạy ta mạnh mẽ.",
+"Sức mạnh của sự im lặng đôi khi lớn hơn lời nói.",
+"Đừng chờ ai đó mang hoa đến, hãy tự trồng vườn hoa cho mình.",
+"Sự tự do thật sự bắt đầu từ suy nghĩ.",
+"Hãy trân trọng sức khỏe khi còn trẻ.",
+"Một cái đầu lạnh và một trái tim ấm.",
+"Học hỏi từ sai lầm giúp bạn không lặp lại chúng.",
+"Hãy luôn để lại ấn tượng tốt đẹp nơi bạn đi qua.",
+"Đường dài mới biết ngựa hay.",
+"Sự kiên trì chiến thắng tài năng khi tài năng không kiên trì.",
+"Hãy luôn giữ nụ cười trên môi khi đối mặt thử thách.",
+"Mỗi người đều có tốc độ phát triển riêng.",
+"Đừng quên uống đủ nước và ngủ đủ giấc.",
+"Tâm thiện thì mặt hiền.",
+"Hãy biến mỗi ngày thành một kiệt tác nhỏ.",
+"Kiến thức chia sẻ đi sẽ không bao giờ mất đi.",
+"Đừng so đo những chuyện nhỏ nhặt.",
+"Hãy học cách nói lời xin lỗi khi mình sai.",
+"Thời gian trôi nhanh, hãy sống trọn vẹn từng giây.",
+"Một người bạn tốt như một cuốn sách hay.",
+"Hãy mở lòng đón nhận những góc nhìn mới.",
+"Sự bình tĩnh giải quyết được một nửa vấn đề.",
+"Đừng để sự lười biếng đánh cắp ước mơ của bạn.",
+"Mỗi sáng thức dậy là một phép màu.",
+"Hãy làm việc với cả trái tim.",
+"Càng đi nhiều, ta càng thấy mình nhỏ bé và khiêm nhường hơn.",
+"Đừng ngại bắt đầu từ con số không.",
+"Sự nỗ lực không bao giờ phản bội bạn.",
+"Hãy yêu quý bản thân trước khi yêu người khác.",
+"Những điều tốt đẹp nhất thường đến bất ngờ.",
+"Hãy giữ cho không gian sống của bạn luôn sạch đẹp.",
+"Biết đủ sẽ luôn thấy hạnh phúc.",
+"Đừng để ai dập tắt ánh sáng trong bạn.",
+"Mỗi thất bại là một bài học miễn phí.",
+"Hãy trân trọng từng bữa cơm gia đình.",
+"Sự tử tế là ngôn ngữ người điếc có thể nghe và người mù có thể thấy.",
+"Đừng bao giờ ngừng tin tưởng vào điều thiện.",
+"Hãy sống có mục đích mỗi ngày.",
+"Chìa khóa của hạnh phúc là sự bình an nội tâm.",
+"Hãy biết cách tận hưởng sự cô đơn tích cực.",
+"Một câu chuyện hay luôn cần thời gian để viết.",
+"Đừng ngại khác biệt khi bạn là chính mình.",
+"Hãy để quá khứ ngủ yên và tập trung vào hôm nay.",
+"Sự lạc quan là liều thuốc tinh thần tuyệt vời.",
+"Hãy học một kỹ năng mới trong năm nay.",
+"Lòng tốt luôn tìm được đường quay trở về.",
+"Đừng đánh mất niềm vui vì những lo âu chưa xảy đến.",
+"Hãy nhìn sự việc bằng nhiều góc độ.",
+"Cái gì xuất phát từ trái tim sẽ chạm đến trái tim.",
+"Hãy giữ cho lời nói luôn nhẹ nhàng và rõ ràng.",
+"Mỗi khó khăn là một cơ hội để trưởng thành.",
+"Đừng bao giờ quên nguồn cội của mình.",
+"Hãy sống như đóa hoa, tự mình tỏa hương.",
+"Sự bền bỉ biến điều không thể thành có thể.",
+"Hãy dành vài phút mỗi ngày để tĩnh tâm.",
+"Tình yêu là động lực lớn nhất của cuộc sống.",
+"Đừng ngại khen ngợi người khác một cách chân thành.",
+"Hãy luôn chuẩn bị sẵn phương án dự phòng.",
+"Mỗi người đều có ánh sáng riêng để tỏa sáng.",
+"Đừng để tiền bạc làm chủ cuộc sống của bạn.",
+"Hãy học cách tiết kiệm từ những khoản nhỏ.",
+"Sự sáng tạo không có giới hạn.",
+"Hãy trân quý những kỷ niệm đẹp.",
+"Một bước lùi đúng lúc để tiến ba bước xa hơn.",
+"Hãy luôn giữ tinh thần thể thao và vui vẻ.",
+"Cây muốn lớn phải có rễ sâu.",
+"Đừng vội phán xét khi chưa hiểu rõ câu chuyện.",
+"Hãy biến áp lực thành sức bật.",
+"Sự tôn trọng xây dựng nên những mối quan hệ bền lâu.",
+"Hãy tìm niềm vui trong những công việc thường ngày.",
+"Đừng bao giờ ngừng đặt câu hỏi 'tại sao'.",
+"Hãy sống giản dị và mơ ước lớn lao.",
+"Người biết chịu trách nhiệm là người làm chủ đời mình.",
+"Hãy để ngày hôm nay tốt hơn ngày hôm qua một chút.",
+"Mỗi lời khuyên hay đều đáng để suy ngẫm.",
+"Đừng quên gọi điện hỏi thăm người thân.",
+"Sự cân bằng giữa làm việc và nghỉ ngơi rất quan trọng.",
+"Hãy nuôi dưỡng trí tưởng tượng của bạn.",
+"Không ai có thể lấy đi kiến thức trong đầu bạn.",
+"Hãy dũng cảm buông tay khi cần thiết.",
+"Mỗi mùa trong năm đều có vẻ đẹp riêng.",
+"Hãy tin tưởng vào quá trình của bạn.",
+"Một ánh mắt thân thiện có thể xóa tan khoảng cách.",
+"Đừng bỏ lỡ hiện tại vì mải nghĩ về tương lai.",
+"Hãy giữ cho lòng mình luôn nhẹ nhàng.",
+"Sự quyết tâm làm nên kỳ tích.",
+"Hãy học cách nấu một món ăn mình thích.",
+"Đừng ngại thay đổi kế hoạch khi hoàn cảnh đổi khác.",
+"Hãy luôn trân trọng những người thầy của bạn.",
+"Sức mạnh của lời nói có thể xây dựng hoặc phá vỡ.",
+"Hãy dùng trí tuệ để giải quyết xung đột.",
+"Mỗi ngày là một cơ hội để làm điều tốt.",
+"Đừng để nỗi buồn kéo dài quá lâu.",
+"Hãy nhìn về phía mặt trời, bóng tối sẽ ở sau lưng bạn.",
+"Sự tin tưởng là nền tảng của tình yêu.",
+"Hãy tự viết nên câu chuyện của cuộc đời mình.",
+"Biết lắng nghe cơ thể khi nó lên tiếng.",
+"Đừng để sự hoàn hảo trở thành kẻ thù của sự hoàn thành.",
+"Hãy gieo niềm tin để gặt hy vọng.",
+"Mỗi trải nghiệm đều làm phong phú tâm hồn.",
+"Hãy luôn giữ sự tò mò như một đứa trẻ.",
+"Tâm sáng thì đường đi tự nhiên sáng.",
+"Đừng quên nói 'con yêu ba mẹ' khi còn có thể.",
+"Hãy biết ơn những thử thách đã giúp bạn mạnh mẽ hơn.",
+"Sự hòa hợp tạo nên vẻ đẹp bền vững.",
+"Hãy bắt đầu ngày mới bằng một ly nước và nụ cười.",
+"Không có con đường tắt nào dẫn đến thành công bền vững.",
+"Hãy tôn trọng thời gian của người khác.",
+"Mỗi nốt nhạc đều có giá trị trong bản giao hưởng.",
+"Đừng ngại tìm kiếm sự giúp đỡ khi cần.",
+"Hãy để sự tử tế dẫn lối cho mọi quyết định.",
+"Sống chân thật luôn mang lại cảm giác nhẹ nhõm.",
+"Hãy học cách tận hưởng niềm vui của người khác.",
+"Một kế hoạch tốt giúp tiết kiệm rất nhiều công sức.",
+"Đừng đánh đổi sức khỏe để lấy bất cứ điều gì.",
+"Hãy giữ cho tâm trí luôn tươi mới.",
+"Sự kiên nhẫn với bản thân là điều rất cần thiết.",
+"Hãy tìm một sở thích khiến bạn quên cả thời gian.",
+"Mỗi ngày đều mang theo những điều kỳ diệu nhỏ.",
+"Đừng để người khác định nghĩa giá trị của bạn.",
+"Hãy đối mặt với nỗi sợ bằng từng bước nhỏ.",
+"Lòng trắc ẩn làm cho chúng ta thực sự là con người.",
+"Hãy luôn giữ niềm tin vào ngày mai tươi sáng.",
+"Một cái bắt tay chặt chứa đựng sự tin cậy.",
+"Đừng quên mỉm cười với chính mình trong gương.",
+"Hãy sống sao cho không phải hối tiếc.",
+"Kiến thức là kho báu càng dùng càng đầy.",
+"Hãy học cách từ chối những năng lượng tiêu cực.",
+"Mỗi khoảnh khắc yên bình đều rất đáng quý.",
+"Hãy luôn nỗ lực vượt qua giới hạn cũ.",
+"Sự chân thành không cần quá nhiều lời hoa mỹ.",
+"Hãy trân trọng những buổi chiều nắng đẹp.",
+"Đừng vội bỏ cuộc khi đích đến có thể ngay trước mắt.",
+"Hãy nuôi dưỡng lòng biết ơn mỗi tối trước khi ngủ.",
+"Mỗi câu chuyện đều có hai mặt.",
+"Hãy giữ cho trái tim luôn ấm áp giữa mùa đông.",
+"Sự học là con thuyền không đi tới thì ắt trôi lui.",
+"Hãy tin rằng bạn xứng đáng với những điều tốt đẹp.",
+"Một việc nhỏ làm với tình yêu lớn sẽ tạo nên khác biệt.",
+"Đừng ngừng khám phá những vùng đất mới.",
+"Hãy biết cách giữ gìn những mối quan hệ lành mạnh.",
+"Mỗi ngày bạn đều có quyền chọn niềm vui.",
+"Hãy cảm ơn những người đã giúp đỡ bạn trên đường đời.",
+"Sự minh bạch giúp mọi việc suôn sẻ hơn.",
+"Hãy sống trọn vẹn ở hiện tại.",
+"Đừng để sự vội vàng làm mất đi sự tinh tế.",
+"Hãy luôn có lòng vị tha.",
+"Mỗi thử thách là một bài kiểm tra của ý chí.",
+"Hãy dành thời gian đọc một chương sách hôm nay.",
+"Tình thân là điều quý giá không thể mua bằng tiền.",
+"Hãy để trí tuệ dẫn dắt cảm xúc.",
+"Đừng bao giờ ngừng hy vọng.",
+"Hãy tự hào vì bạn đã đi được đến hôm nay.",
+"Sự ngăn nắp giúp giảm căng thẳng.",
+"Hãy lắng nghe trực giác của bạn.",
+"Mỗi lời chúc tốt đẹp đều mang lại năng lượng lành.",
+"Hãy học cách tha thứ cho chính mình.",
+"Cuộc đời sẽ đẹp hơn khi ta biết chia sẻ.",
+"Đừng quên tận hưởng những điều nhỏ bé quanh ta.",
+"Hãy giữ vững lập trường đúng đắn.",
+"Mỗi giọt mồ hôi hôm nay đều có giá trị.",
+"Hãy làm bạn với thời gian thay vì chống lại nó.",
+"Sự tự tin đến từ sự chuẩn bị kỹ lưỡng.",
+"Hãy luôn giữ cho tâm hồn mình trong trẻo.",
+"Một năm trôi qua nhanh lắm, hãy sống thật ý nghĩa.",
+"Hãy mỉm cười chào đón ngày mới.",
+"Đừng để sự ghen tị làm mờ đi vẻ đẹp của bạn.",
+"Hãy kiên nhẫn, hoa đẹp cần thời gian để nở.",
+"Mỗi chuyến đi đều mang lại góc nhìn mới.",
+"Hãy luôn biết ơn cuộc đời này.",
+"Sự quyết đoán giúp nắm bắt cơ hội kịp thời.",
+"Hãy chăm sóc những mối quan hệ quanh mình.",
+"Đừng ngại thừa nhận khi mình chưa giỏi.",
+"Hãy dùng thời gian rảnh để học điều bổ ích.",
+"Mỗi ngày một tiến bộ nhỏ là đủ để thay đổi cả năm.",
+"Hãy giữ cho đôi mắt luôn sáng và trái tim luôn mở.",
+"Đừng bao giờ đánh mất sự ngây thơ trong tâm hồn.",
+"Hãy sống chậm để nghe tiếng lòng mình.",
+"Sự trung thực luôn là chính sách tốt nhất.",
+"Hãy trân trọng từng phút giây bên bạn bè.",
+"Mỗi ước mơ đều đáng được nâng niu.",
+"Hãy biến hôm nay thành ngày bạn sẽ nhớ mãi.",
+"Tình yêu thương là cầu nối giữa mọi trái tim.",
+"Hãy luôn giữ gìn sức khỏe tinh thần.",
+"Đừng sợ vấp ngã, sợ là không dám đứng dậy.",
+"Hãy học cách chấp nhận những gì không thể thay đổi.",
+"Một tâm hồn đẹp tỏa sáng hơn mọi trang sức.",
+"Hãy luôn tiến về phía trước với niềm tin.",
+"Ngày hôm nay là món quà, vì vậy người ta gọi nó là hiện tại.",
+"Hãy giữ cho mình sự bình an giữa thế giới bận rộn.",
+"Mỗi kết thúc đều mở ra một khởi đầu mới.",
+"Hãy nhớ rằng bạn mạnh mẽ hơn bạn nghĩ.",
+"Chúc bạn một ngày bình an, vui vẻ và tràn đầy năng lượng."
+];
+const dayOfYear=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+const quoteOf=d=>QUOTES[(dayOfYear(d)-1)%QUOTES.length];
 
-        function renderCalendar() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
+/* Ngân hàng câu đố: [ngày-tháng hoặc '', câu hỏi, [đáp án ĐÚNG, sai, sai, sai], ghi chú]. Đáp án sẽ được xáo trộn khi hiển thị. */
+const Q=[
+['27-1','Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được ký năm nào?',['1973','1954','1975','1968'],'27/1/1973: Hiệp định Pa-ri được ký kết.'],
+['3-2','Hội nghị hợp nhất các tổ chức cộng sản năm 1930 do ai chủ trì?',['Nguyễn Ái Quốc','Trần Phú','Lê Hồng Phong','Hà Huy Tập'],'3/2/1930: Đảng Cộng sản Việt Nam ra đời sau hội nghị hợp nhất do Nguyễn Ái Quốc chủ trì.'],
+['30-4','Chiến dịch cuối cùng dẫn đến ngày 30/4/1975 mang tên gì?',['Chiến dịch Hồ Chí Minh','Chiến dịch Điện Biên Phủ','Chiến dịch Tây Nguyên','Chiến dịch Đường 9'],'30/4/1975: giải phóng miền Nam, thống nhất đất nước.'],
+['7-5','Ai là Tổng chỉ huy chiến dịch Điện Biên Phủ năm 1954?',['Võ Nguyên Giáp','Văn Tiến Dũng','Phạm Văn Đồng','Trường Chinh'],'7/5/1954: chiến thắng Điện Biên Phủ.'],
+['19-5','Chủ tịch Hồ Chí Minh sinh năm nào?',['1890','1884','1911','1900'],'19/5/1890: ngày sinh của Chủ tịch Hồ Chí Minh.'],
+['5-6','Năm 1911, Nguyễn Tất Thành ra đi tìm đường cứu nước từ bến cảng nào?',['Bến Nhà Rồng','Cảng Hải Phòng','Cảng Đà Nẵng','Cảng Cam Ranh'],'5/6/1911: Nguyễn Tất Thành xuống tàu từ bến Nhà Rồng, Sài Gòn.'],
+['19-8','Cách mạng tháng Tám 1945 dẫn đến sự ra đời của nước nào?',['Việt Nam Dân chủ Cộng hòa','Việt Nam Cộng hòa','Đại Nam','Cộng hòa Xã hội Chủ nghĩa Việt Nam'],'19/8/1945: giành chính quyền ở Hà Nội, mở đầu thắng lợi của Cách mạng tháng Tám.'],
+['2-9','Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn độc lập ở đâu?',['Quảng trường Ba Đình','Nhà hát Lớn','Hồ Hoàn Kiếm','Dinh Độc Lập'],'2/9/1945: Tuyên ngôn độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa.'],
+['22-12','Quân đội nhân dân Việt Nam được thành lập năm nào?',['1944','1930','1945','1954'],'22/12/1944: thành lập Đội Việt Nam Tuyên truyền Giải phóng quân, tiền thân của Quân đội nhân dân Việt Nam.'],
+['','Nhà nước đầu tiên của người Việt là gì?',['Văn Lang','Âu Lạc','Vạn Xuân','Đại Cồ Việt'],'Nhà nước Văn Lang do các vua Hùng đứng đầu.'],
+['','Hai Bà Trưng khởi nghĩa chống ách đô hộ của triều đại nào?',['Nhà Hán','Nhà Đường','Nhà Minh','Nhà Tống'],'Năm 40, Hai Bà Trưng khởi nghĩa chống nhà Hán.'],
+['','Ai chỉ huy trận Bạch Đằng năm 938?',['Ngô Quyền','Lê Lợi','Trần Hưng Đạo','Đinh Bộ Lĩnh'],'Ngô Quyền đánh tan quân Nam Hán trên sông Bạch Đằng năm 938.'],
+['','Đinh Bộ Lĩnh lên ngôi hoàng đế, đặt tên nước là gì?',['Đại Cồ Việt','Đại Việt','Văn Lang','Vạn Xuân'],'Năm 968, Đinh Tiên Hoàng đặt quốc hiệu Đại Cồ Việt.'],
+['','Năm 1010, vua Lý Thái Tổ dời đô về đâu?',['Thăng Long','Hoa Lư','Phú Xuân','Phong Châu'],'Năm 1010, Lý Thái Tổ dời đô từ Hoa Lư về Thăng Long.'],
+['','Ai được nhà Trần giao làm Quốc công Tiết chế chỉ huy kháng chiến chống Mông – Nguyên lần 2 và lần 3?',['Trần Hưng Đạo','Lý Thường Kiệt','Trần Thủ Độ','Lê Lợi'],'Trần Hưng Đạo chỉ huy quân dân nhà Trần giành thắng lợi năm 1285 và 1288.'],
+['','Khởi nghĩa Lam Sơn do ai lãnh đạo?',['Lê Lợi','Nguyễn Huệ','Ngô Quyền','Lý Bí'],'Lê Lợi lãnh đạo khởi nghĩa Lam Sơn (1418–1427).'],
+['','Ai là tác giả Bình Ngô đại cáo?',['Nguyễn Trãi','Lê Thánh Tông','Nguyễn Du','Lý Thường Kiệt'],'Nguyễn Trãi soạn Bình Ngô đại cáo năm 1428.'],
+['','Năm 1789, Nguyễn Huệ đại phá quân Thanh ở trận nào?',['Ngọc Hồi – Đống Đa','Rạch Gầm – Xoài Mút','Chi Lăng – Xương Giang','Bạch Đằng'],'Năm 1789, Quang Trung đại phá quân Thanh ở Ngọc Hồi – Đống Đa.'],
+['','Vị vua đầu tiên của triều Nguyễn là ai?',['Gia Long','Minh Mạng','Tự Đức','Bảo Đại'],'Nguyễn Ánh lên ngôi năm 1802, lấy niên hiệu Gia Long.'],
+/* Thêm câu hỏi cho các ngày đặc biệt: mỗi ngày đủ 4 câu để 3 ngày trước và đúng ngày đó mỗi hôm một câu khác nhau */
+['27-1','Hiệp định Pa-ri năm 1973 về Việt Nam được ký tại thủ đô của nước nào?',['Pháp','Mỹ','Thụy Sĩ','Anh'],'Hiệp định được ký tại Pa-ri, thủ đô nước Pháp.'],
+['27-1','Ai là Cố vấn đặc biệt của phái đoàn Việt Nam Dân chủ Cộng hòa trong đàm phán với Mỹ tại Pa-ri?',['Lê Đức Thọ','Võ Nguyên Giáp','Phạm Văn Đồng','Trường Chinh'],'Lê Đức Thọ là Cố vấn đặc biệt, trực tiếp đàm phán với phía Mỹ.'],
+['27-1','Chiến thắng nào cuối năm 1972 buộc Mỹ phải trở lại bàn đàm phán ở Pa-ri?',['Điện Biên Phủ trên không','Chiến dịch Hồ Chí Minh','Trận Ấp Bắc','Tổng tiến công Mậu Thân'],'Tháng 12/1972, quân dân miền Bắc đánh bại cuộc tập kích bằng máy bay B-52, gọi là Điện Biên Phủ trên không.'],
+['3-2','Hội nghị hợp nhất các tổ chức cộng sản đầu năm 1930 diễn ra ở đâu?',['Hương Cảng (Hồng Kông)','Hà Nội','Sài Gòn','Pa-ri'],'Hội nghị họp ở Hương Cảng (Hồng Kông) dưới sự chủ trì của Nguyễn Ái Quốc.'],
+['3-2','Trước khi hợp nhất năm 1930, ở Việt Nam có mấy tổ chức cộng sản?',['3','2','4','5'],'Có 3 tổ chức: Đông Dương Cộng sản Đảng, An Nam Cộng sản Đảng và Đông Dương Cộng sản Liên đoàn.'],
+['3-2','Tháng 10/1930, Đảng Cộng sản Việt Nam được đổi tên thành gì?',['Đảng Cộng sản Đông Dương','Đảng Lao động Việt Nam','Việt Nam Quốc dân đảng','Đảng Dân chủ'],'Tháng 10/1930, Hội nghị Trung ương đổi tên Đảng thành Đảng Cộng sản Đông Dương.'],
+['30-4','Ai là người thay mặt chính quyền Sài Gòn tuyên bố đầu hàng ngày 30/4/1975?',['Dương Văn Minh','Nguyễn Văn Thiệu','Ngô Đình Diệm','Nguyễn Cao Kỳ'],'Tổng thống Dương Văn Minh tuyên bố đầu hàng vô điều kiện trưa 30/4/1975.'],
+['30-4','Chiến dịch nào mở màn cuộc Tổng tiến công và nổi dậy mùa Xuân 1975?',['Chiến dịch Tây Nguyên','Chiến dịch Điện Biên Phủ','Chiến dịch Việt Bắc','Chiến dịch Biên giới'],'Chiến dịch Tây Nguyên, bắt đầu từ trận Buôn Ma Thuột (3/1975), mở màn cuộc Tổng tiến công.'],
+['30-4','Sài Gòn được đổi tên thành Thành phố Hồ Chí Minh vào năm nào?',['1976','1975','1977','1980'],'Năm 1976, sau khi đất nước thống nhất, Quốc hội đặt tên Thành phố Hồ Chí Minh.'],
+['7-5','Chiến dịch Điện Biên Phủ kéo dài bao nhiêu ngày đêm?',['56','30','100','45'],'Từ 13/3 đến 7/5/1954, chiến dịch kéo dài 56 ngày đêm.'],
+['7-5','Sau chiến thắng Điện Biên Phủ, hiệp định nào được ký kết năm 1954 để chấm dứt chiến tranh ở Đông Dương?',['Hiệp định Giơ-ne-vơ','Hiệp định Pa-ri','Hiệp định Sơ bộ','Hiệp định Pa-tơ-nốt'],'Hiệp định Giơ-ne-vơ được ký ngày 21/7/1954.'],
+['7-5','Phương châm tác chiến của ta ở Điện Biên Phủ là gì?',['Đánh chắc, tiến chắc','Vườn không nhà trống','Đánh du kích','Đánh nhanh thắng nhanh'],'Đại tướng Võ Nguyên Giáp quyết định chuyển từ đánh nhanh thắng nhanh sang đánh chắc, tiến chắc.'],
+['19-5','Tên khai sinh của Chủ tịch Hồ Chí Minh là gì?',['Nguyễn Sinh Cung','Nguyễn Tất Thành','Nguyễn Ái Quốc','Nguyễn Sinh Sắc'],'Người tên khai sinh là Nguyễn Sinh Cung, sau đổi thành Nguyễn Tất Thành.'],
+['19-5','Quê hương của Chủ tịch Hồ Chí Minh thuộc tỉnh nào?',['Nghệ An','Hà Tĩnh','Thanh Hóa','Quảng Bình'],'Quê nội của Người ở làng Sen, Nam Đàn, Nghệ An.'],
+['19-5','Chủ tịch Hồ Chí Minh qua đời vào năm nào?',['1969','1965','1975','1954'],'Người từ trần ngày 2/9/1969.'],
+['5-6','Trên tàu rời bến Nhà Rồng năm 1911, Nguyễn Tất Thành làm công việc gì?',['Phụ bếp','Thuyền trưởng','Thợ máy','Thủy thủ trưởng'],'Người xin làm phụ bếp trên tàu Đô đốc Latouche-Tréville.'],
+['5-6','Khi ra đi tìm đường cứu nước, Nguyễn Tất Thành bao nhiêu tuổi?',['21','18','30','25'],'Người sinh năm 1890 nên năm 1911 là 21 tuổi.'],
+['5-6','Con tàu chở Nguyễn Tất Thành cập cảng Mác-xây ở nước nào?',['Pháp','Anh','Mỹ','Nhật'],'Tháng 7/1911, tàu cập cảng Mác-xây của nước Pháp.'],
+['19-8','Cách mạng tháng Tám năm 1945 do tổ chức nào lãnh đạo?',['Đảng Cộng sản Đông Dương','Việt Nam Quốc dân đảng','Đảng Dân chủ','Hội Duy Tân'],'Đảng Cộng sản Đông Dương lãnh đạo, thông qua Mặt trận Việt Minh.'],
+['19-8','Thời cơ Cách mạng tháng Tám xuất hiện khi nước nào đầu hàng Đồng minh?',['Nhật Bản','Đức','Pháp','Ý'],'Giữa tháng 8/1945, Nhật Bản đầu hàng Đồng minh, tạo thời cơ giành chính quyền.'],
+['19-8','Vị vua nào thoái vị ngày 30/8/1945, chấm dứt chế độ phong kiến ở Việt Nam?',['Bảo Đại','Duy Tân','Khải Định','Thành Thái'],'Bảo Đại thoái vị, nhà Nguyễn chấm dứt.'],
+['2-9','Quốc kỳ của nước Việt Nam Dân chủ Cộng hòa năm 1945 là lá cờ nào?',['Cờ đỏ sao vàng','Cờ vàng ba sọc đỏ','Cờ long tinh','Cờ quẻ ly'],'Cờ đỏ sao vàng trở thành Quốc kỳ của nước Việt Nam Dân chủ Cộng hòa.'],
+['2-9','Trước Cách mạng tháng Tám, nhân dân Việt Nam chịu sự thống trị của những thế lực nào?',['Pháp và Nhật','Pháp và Anh','Nhật và Mỹ','Anh và Mỹ'],'Thực dân Pháp và phát xít Nhật, như Tuyên ngôn độc lập đã nêu.'],
+['2-9','Ai là Chủ tịch Chính phủ lâm thời nước Việt Nam Dân chủ Cộng hòa năm 1945?',['Hồ Chí Minh','Bảo Đại','Trần Trọng Kim','Nguyễn Hải Thần'],'Chủ tịch Hồ Chí Minh đứng đầu Chính phủ lâm thời.'],
+['22-12','Ai chỉ huy Đội Việt Nam Tuyên truyền Giải phóng quân khi mới thành lập?',['Võ Nguyên Giáp','Văn Tiến Dũng','Hoàng Văn Thái','Phùng Chí Kiên'],'Đồng chí Võ Nguyên Giáp trực tiếp chỉ huy Đội.'],
+['22-12','Đội Việt Nam Tuyên truyền Giải phóng quân lúc đầu có bao nhiêu chiến sĩ?',['34','50','100','12'],'Đội có 34 chiến sĩ.'],
+['22-12','Đội Việt Nam Tuyên truyền Giải phóng quân được thành lập trong khu rừng thuộc tỉnh nào?',['Cao Bằng','Lạng Sơn','Bắc Kạn','Thái Nguyên'],'Đội thành lập ở khu rừng Trần Hưng Đạo, huyện Nguyên Bình, Cao Bằng.']];
 
-            // Update header
-            const monthLabel = new Date(year, month, 1)
-                .toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
-            document.getElementById('currentMonth').textContent =
-                monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+const load=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}};
+let events=load('cp-ev',[]);if(!Array.isArray(events))events=[];
+let G=Object.assign({pet:null,xp:0,coin:15,no:60,vui:60,last:'',ans:[],day:{d:'',task:0},theme:'',auto:true,own:{t:[],a:[],p:[]},hide:[],acc:'',fun:{d:''}},load('cp-g',{}));
+if(!G.own||!Array.isArray(G.own.t)||!Array.isArray(G.own.a))G.own={t:[],a:[],p:[]};
+if(!Array.isArray(G.own.p))G.own.p=[];
+if(!Array.isArray(G.hide))G.hide=[];
+if(!G.fun||typeof G.fun!=='object')G.fun={d:''};
+const TH2={tet:['Tết Nguyên đán','🧧',30,'đỏ vàng rực rỡ, lì xì và hoa mai rơi'],xuan:['Xuân hoa đào','🌸',25,'nền hồng vàng, hoa rơi'],mua:['Mưa xuân','🍃',25,'xanh non, lá và hạt mưa'],he:['Hè phượng đỏ','🌺',25,'nắng xanh, hoa phượng rơi'],bien:['Biển hè','🐚',25,'xanh biển, vỏ sò và sóng'],thu:['Thu lá vàng','🍂',25,'tông nâu cam, lá rơi'],trungthu:['Trung thu','🏮',30,'đèn lồng và bánh trung thu'],lua:['Lúa chín','🌾',25,'vàng óng đồng lúa'],dong:['Đông tuyết','❄️',25,'tông xanh lạnh, tuyết rơi'],noel:['Giáng sinh','🎄',30,'đỏ xanh, cây thông và tuyết'],do:['Đỏ vàng 30/4 và 2/9','⭐',30,'tông đỏ vàng, sao và pháo hoa']};
+const SEA=[['Mùa Xuân',['tet','xuan','mua']],['Mùa Hè',['he','bien']],['Mùa Thu',['thu','trungthu','lua']],['Mùa Đông',['dong','noel']],['Ngày lễ đặc biệt',['do']]];
+const FXE={tet:['🧧','🌼'],xuan:['🌸','🌼'],mua:['🍃','💧'],he:['🌺','☀️'],bien:['🐚','🌊'],thu:['🍂','🍁'],trungthu:['🏮','🥮'],lua:['🌾','🌻'],dong:['❄️','❄'],noel:['🎄','❄️'],do:['⭐','🎆']};
+const ACC={non:['Nón lá','👒',20],no:['Nơ xinh','🎀',15],kinh:['Kính râm','🕶️',20],co:['Lá cờ Tổ quốc','🇻🇳',30]};
+const FOOD={com:['Cơm nắm','🍙',5,30,5],banh:['Bánh trung thu','🥮',12,60,15]};
+const MT={0:['tet','xuan'],1:['tet','xuan'],2:['xuan','mua'],3:['do','mua','xuan'],4:['he','bien'],5:['bien','he'],6:['bien','he'],7:['trungthu','thu','he'],8:['do','trungthu','thu'],9:['trungthu','lua','thu'],10:['lua','thu','dong'],11:['noel','dong']};
+let preview=null,lastFx='';
+/* ===== Nhạc nền theo giao diện: nhạc cụ mô phỏng + hòa âm + vang phòng, tổng hợp bằng Web Audio, không cần tệp âm thanh ===== */
+const MA=[0,2,4,7,9],MI=[0,3,5,7,10],LY=[0,2,4,6,9],HO=[0,2,5,7,9];
+const CQ={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],d7:[0,4,7,10],sus:[0,5,7]};
+/* Mẫu đệm: mỗi mẫu 8 bước (1 ô nhịp). Số = vị trí nốt trong hợp âm (0 gốc, 1 quãng 3, 2 quãng 5, 3 quãng 7/quãng 8, 4 quãng 10), mảng = đánh chùm */
+const ARP8=[0,1,2,3,2,1,2,1],PICK=[0,-1,2,1,3,-1,2,1],SLOW=[0,-1,1,-1,2,-1,3,-1];
+const SKANK=[-1,[1,2,3],-1,[1,2,3],-1,[1,2,3],-1,[1,2,3]],STRUM=[[0,1,2,3],-1,-1,-1,[1,2,3],-1,[2,3],-1],STAB=[[0,1,2],-1,-1,-1,[0,1,2],-1,-1,-1];
+const BS=[0,-1,-1,-1,2,-1,-1,-1],BG=[0,-1,-1,0,2,-1,0,-1];
+/* r: nốt chủ (MIDI) · sc: thang âm giai điệu · prog: 4 hợp âm cho 4 ô nhịp · A,B: giai điệu 16 bước mỗi khúc (số = bậc thang âm, -1 = nghỉ) · rv: độ vang */
+const MU={
+ '':{r:60,sc:MA,bpm:80,rv:.4,prog:[[0,'M'],[9,'m'],[5,'M'],[7,'sus']],lead:'piano',comp:{ins:'piano',pat:SLOW,v:.5},pad:1,bass:BS,
+  A:[0,2,4,-1,2,-1,0,-1,4,5,7,-1,5,-1,-1,-1],B:[7,5,4,2,4,-1,2,0,2,-1,0,-1,-1,-1,-1,-1]},
+ tet:{r:62,sc:MA,bpm:126,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'dantranh',comp:{ins:'piano',pat:PICK,v:.45},bass:BG,perc:'lan',hat:1,
+  A:[4,5,7,5,6,5,4,-1,5,7,9,7,8,7,5,-1],B:[9,8,7,5,7,5,4,2,4,5,7,5,4,2,0,-1]},
+ xuan:{r:60,sc:MA,bpm:92,rv:.45,prog:[[0,'M7'],[9,'m7'],[5,'M7'],[7,'sus']],lead:'piano',comp:{ins:'harp',pat:ARP8,v:.5},pad:1,bass:BS,bird:1,
+  A:[0,2,4,-1,7,-1,5,4,2,-1,4,5,7,-1,-1,-1],B:[9,-1,7,5,4,-1,2,4,5,4,2,0,-1,-1,-1,-1]},
+ mua:{r:57,sc:MI,bpm:76,rv:.55,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],lead:'piano',comp:{ins:'piano',pat:SLOW,v:.45},pad:1,bass:BS,amb:'rain',
+  A:[5,-1,-1,7,-1,6,-1,-1,8,-1,7,-1,5,-1,-1,-1],B:[7,-1,6,-1,5,-1,3,-1,4,-1,2,-1,0,-1,-1,-1]},
+ he:{r:55,sc:MA,bpm:116,sw:.1,rv:.25,prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],lead:'piano',comp:{ins:'guitar',pat:SKANK,v:.5,dur:.22},bass:BG,perc:'groove',
+  A:[5,7,8,7,9,8,7,-1,5,7,8,7,9,10,9,-1],B:[10,9,8,7,8,7,5,-1,7,8,7,5,4,5,-1,-1]},
+ bien:{r:60,sc:LY,bpm:84,sw:.12,rv:.5,prog:[[0,'M7'],[2,'M'],[0,'M7'],[7,'M']],lead:'guitar',comp:{ins:'harp',pat:SLOW,v:.45},pad:1,bass:BS,perc:'beach',amb:'wave',
+  A:[5,-1,-1,-1,7,-1,8,-1,9,-1,-1,-1,7,-1,-1,-1],B:[8,-1,7,-1,5,-1,-1,-1,4,-1,5,-1,0,-1,-1,-1]},
+ thu:{r:50,sc:MI,bpm:68,rv:.5,prog:[[0,'m'],[5,'m'],[10,'M'],[3,'M']],lead:'cello',comp:{ins:'piano',pat:PICK,v:.4},bass:BS,amb:'wind',
+  A:[5,-1,7,8,7,-1,6,-1,5,-1,4,-1,3,-1,-1,-1],B:[8,-1,9,8,7,-1,6,5,4,-1,3,2,0,-1,-1,-1]},
+ trungthu:{r:60,sc:HO,bpm:104,rv:.35,prog:[[0,'M'],[5,'M'],[7,'sus'],[0,'M']],lead:'nguyet',comp:{ins:'piano',pat:STAB,v:.4},pad:1,bass:BS,perc:'lan',pv:.6,
+  A:[5,5,7,5,8,7,5,-1,7,7,8,7,9,8,7,-1],B:[9,8,7,5,7,5,3,-1,5,3,2,3,0,-1,-1,-1]},
+ lua:{r:53,sc:MA,bpm:80,rv:.5,prog:[[0,'M'],[9,'m'],[0,'M'],[7,'sus']],lead:'flute',comp:{ins:'harp',pat:ARP8,v:.45},pad:1,bass:BS,amb:'wind',bird:1,
+  A:[5,-1,-1,7,8,-1,7,-1,9,-1,8,-1,7,-1,-1,-1],B:[7,-1,5,-1,4,-1,5,7,5,-1,4,-1,2,-1,0,-1]},
+ dong:{r:64,sc:MI,bpm:62,rv:.6,prog:[[0,'m'],[3,'M'],[5,'m'],[10,'M']],lead:'box',comp:{ins:'piano',pat:SLOW,v:.4},pad:1,bass:BS,amb:'wind',
+  A:[5,-1,7,-1,8,-1,7,-1,5,-1,3,-1,4,-1,-1,-1],B:[8,-1,9,-1,10,-1,9,-1,8,-1,7,-1,5,-1,-1,-1]},
+ noel:{r:60,sc:MA,bpm:112,sw:.08,rv:.4,prog:[[0,'M7'],[9,'m7'],[2,'m7'],[7,'d7']],lead:'bell',comp:{ins:'piano',pat:PICK,v:.42},pad:1,bass:BS,perc:'sleigh',
+  A:[4,5,7,9,7,5,-1,-1,5,7,9,10,9,7,-1,-1],B:[10,9,7,9,10,12,10,-1,9,7,5,4,5,2,0,-1]},
+ do:{r:60,sc:MA,bpm:108,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'brass',comp:{ins:'piano',pat:STAB,v:.5},pad:1,bass:BG,perc:'march',
+  A:[0,-1,3,-1,5,-1,5,7,8,-1,7,-1,5,-1,-1,-1],B:[8,8,9,8,7,5,3,-1,5,7,8,7,5,3,0,-1]}
+};
+let mu=Object.assign({vol:.6},load('cp-mu',{})),mctx=null,mmaster=null,mconv=null,msess=null,mnoise=null,mks={};
+mu.on=false;
+const mhz=m=>440*Math.pow(2,(m-69)/12);
+const mdg=(c,i)=>{const n=c.sc.length;return c.r+Math.floor(i/n)*12+c.sc[((i%n)+n)%n]};
+function mIR(){const sr=mctx.sampleRate,N=Math.floor(sr*2.6),b=mctx.createBuffer(2,N,sr);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<N;i++){lp+=(Math.random()*2-1-lp)*(.6-.5*i/N);d[i]=lp*Math.pow(1-i/N,2.6)}}return b}
+function mNoise(){if(!mnoise){const n=mctx.sampleRate*2,b=mctx.createBuffer(1,n,mctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;mnoise=b}
+ const s=mctx.createBufferSource();s.buffer=mnoise;s.loop=true;return s}
+/* Dao động có bao âm: lên nhanh rồi tắt dần */
+function mOsc(dest,type,f,t,a,d,v,fc){
+ const o=mctx.createOscillator(),g=mctx.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);
+ if(fc){const lp=mctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=fc;o.connect(lp);lp.connect(g)}else o.connect(g);
+ g.connect(dest);o.start(t);o.stop(t+a+d+.05);return o}
+/* Dao động ngân giữ: lên, giữ, nhả; có rung nhẹ (vib, đơn vị cent) */
+function mSus(dest,type,f,t,a,dur,r,v,fc,det,vib){
+ const o=mctx.createOscillator(),g=mctx.createGain();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;
+ const e=t+Math.max(dur,a+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,e);g.gain.exponentialRampToValueAtTime(.0001,e+r);
+ let out=o;if(fc){const lp=mctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=fc;o.connect(lp);out=lp}
+ out.connect(g);g.connect(dest);
+ if(vib){const l=mctx.createOscillator(),lg=mctx.createGain();l.frequency.value=5.3;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(vib,t+.3);l.connect(lg);lg.connect(o.detune);l.start(t);l.stop(e+r+.05)}
+ o.start(t);o.stop(e+r+.05);return o}
+/* Dây gảy kiểu Karplus-Strong: nghe như đàn tranh, guitar, đàn nguyệt, hạc cầm */
+function mKS(d,m,t,v,dec,br,dur){
+ const key=m+'_'+dec+'_'+br;let buf=mks[key];
+ if(!buf){const sr=mctx.sampleRate,N=Math.floor(sr*2.8),p=Math.round(sr/mhz(m));buf=mctx.createBuffer(1,N,sr);const x=buf.getChannelData(0);let pr=0;
+  for(let i=0;i<p;i++){pr=pr*br+(Math.random()*2-1)*(1-br);x[i]=pr}
+  for(let i=p;i<N;i++)x[i]=dec*.5*(x[i-p]+(i>p?x[i-p-1]:0));buf.p=p;mks[key]=buf}
+ const s=mctx.createBufferSource(),g=mctx.createGain(),lp=mctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;s.buffer=buf;s.playbackRate.value=mhz(m)*(buf.p+.5)/mctx.sampleRate;
+ g.gain.setValueAtTime(v*2.2,t);if(dur<2.4){g.gain.setValueAtTime(v*2.2,t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.18)}
+ s.connect(lp);lp.connect(g);g.connect(d);s.start(t);s.stop(t+2.7)}
+function mPiano(d,m,t,v,dur){
+ const f=mhz(m),L=Math.max(.7,Math.min(3,1.6+(72-m)/22));
+ [[1,1,1],[2,.38,.7],[3,.14,.45],[4,.05,.3],[5,.02,.2]].forEach(x=>mOsc(d,'sine',f*x[0],t,.006,L*x[2],v*x[1],3200));
+ mOsc(d,'sine',f*1.0022,t,.004,L*.9,v*.45);mHat(d,t,v*.03,2200)}
+function mBell(d,m,t,v){const f=mhz(m);mOsc(d,'sine',f,t,.004,2.2,v);mOsc(d,'sine',f*2.76,t,.004,.8,v*.3);mOsc(d,'sine',f*5.4,t,.004,.3,v*.03)}
+function mBox(d,m,t,v){const f=mhz(m);mOsc(d,'sine',f,t,.003,1.5,v);mOsc(d,'sine',f*3,t,.004,.35,v*.15)}
+function mFlute(d,m,t,dur,v){
+ const f=mhz(m);mSus(d,'sine',f,t,.07,dur,.14,.15*v,0,0,12);mSus(d,'sine',f*2,t,.07,dur,.14,.03*v,0,0,12);
+ const n=mNoise(),bp=mctx.createBiquadFilter(),g=mctx.createGain();bp.type='bandpass';bp.frequency.value=f*1.6;bp.Q.value=3;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.025*v,t+.05);g.gain.exponentialRampToValueAtTime(.008,t+.25);g.gain.setValueAtTime(.008,t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.12);
+ n.connect(bp);bp.connect(g);g.connect(d);n.start(t,Math.random());n.stop(t+dur+.2)}
+function mHat(d,t,v,hp,dd){v*=.5;const s=mNoise(),f=mctx.createBiquadFilter(),g=mctx.createGain(),x=dd||.05;f.type='highpass';f.frequency.value=Math.min(hp||6500,4200);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+x);s.connect(f);f.connect(g);g.connect(d);s.start(t,Math.random()*1.5);s.stop(t+x+.03)}
+function mKick(d,t,v){const o=mctx.createOscillator(),g=mctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(46,t+.13);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(d);o.start(t);o.stop(t+.32);mHat(d,t,v*.15,1800,.02)}
+function mSnare(d,t,v){const s=mNoise(),f=mctx.createBiquadFilter(),g=mctx.createGain();f.type='bandpass';f.frequency.value=1300;f.Q.value=.6;v*=.7;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);s.connect(f);f.connect(g);g.connect(d);s.start(t,Math.random()*1.5);s.stop(t+.2);mOsc(d,'triangle',190,t,.002,.09,v*.5)}
+function mTom(d,t,v,f){const o=mctx.createOscillator(),g=mctx.createGain();o.frequency.setValueAtTime(f*1.5,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(d);o.start(t);o.stop(t+.42);mHat(d,t,v*.2,1200,.03)}
+function mClave(d,t,v){mOsc(d,'sine',1500,t,.002,.07,v*.5)}
+function mCym(d,t,v){mHat(d,t,v*.6,3500,.7)}
+function mShake(d,t,v){mHat(d,t,v,7000,.07)}
+function mSleigh(d,t,v){[0,.025,.05].forEach(x=>mHat(d,t+x,v,9000,.05))}
+function mLead(s,m,t,len,v){
+ const c=s.c,d=s.bus,f=mhz(m);
+ switch(c.lead){
+  case 'piano':mPiano(d,m,t,.17*v,len);break;
+  case 'dantranh':mKS(d,m,t,.34*v,.9985,.4,3);break;
+  case 'nguyet':mKS(d,m,t,.34*v,.993,.45,3);break;
+  case 'guitar':mKS(d,m,t,.32*v,.996,.55,3);break;
+  case 'bell':mBell(d,m,t,.1*v);break;
+  case 'box':mBox(d,m,t,.11*v);break;
+  case 'flute':mFlute(d,m,t,len*.95,v);break;
+  case 'cello':mSus(d,'sawtooth',f,t,.14,len,.25,.055*v,950,-7,14);mSus(d,'sawtooth',f,t,.14,len,.25,.055*v,950,7,14);break;
+  case 'brass':mSus(d,'sawtooth',f,t,.09,len,.2,.04*v,950,-5,6);mSus(d,'sawtooth',f,t,.09,len,.2,.04*v,950,5,6);break;
+ }}
+function mComp(s,m,t,v,dur){
+ const i=s.c.comp.ins,d=s.bus;
+ if(i==='piano')mPiano(d,m,t,.15*v,dur);
+ else if(i==='harp')mKS(d,m,t,.3*v,.997,.5,3);
+ else mKS(d,m,t,.3*v,.996,.55,dur)}
+function mBass(s,m,t,v){const f=mhz(m);mOsc(s.bus,'sine',f,t,.01,s.step*3,.3*v);mOsc(s.bus,'triangle',f,t,.01,s.step*2,.12*v)}
+function mPad(s,vo,t){[vo[0],vo[1],vo[2],vo[4]].forEach(m=>{const f=mhz(m);
+ mSus(s.bus,'sawtooth',f,t,.8,s.step*7.5,.9,.016,900,-8);mSus(s.bus,'sawtooth',f,t,.8,s.step*7.5,.9,.016,900,8)})}
+function mPerc(s,k,p,t){
+ const c=s.c,d=s.bus,pv=c.pv||1,P=c.perc;if(!P)return;
+ if(P==='lan'){if(p===0||p===2||p===4)mTom(d,t,.42*pv,p===0?92:100);if(p===6){mClave(d,t,.2*pv);mCym(d,t,.16*pv)}if(c.hat&&p%2===1)mHat(d,t,.025*pv,7000)}
+ else if(P==='groove'){if(p===0)mKick(d,t,.3);if(p===5)mKick(d,t,.2);if(p===2||p===6)mSnare(d,t,.11);mHat(d,t,p%2?.02:.035,7500)}
+ else if(P==='beach'){mShake(d,t,p%2?.02:.04);if(p===0)mKick(d,t,.14)}
+ else if(P==='march'){if(p===0||p===4)mKick(d,t,.32);if(p===2||p===6)mSnare(d,t,.15);if(p===7)mSnare(d,t,.07);if(k===0)mCym(d,t,.18)}
+ else if(P==='sleigh'){if(p%2===0)mSleigh(d,t,p%4===0?.07:.045);if(p===0)mKick(d,t,.1)}}
+function mStep(s,k,t){
+ const c=s.c,p=k%8,vo=s.vo[(k/8)|0],st=s.step,j=()=>(Math.random()-.5)*.018;
+ if(c.sw&&p%2===1)t+=st*c.sw;
+ const n=s.mel[k];
+ if(n>=0&&!(s.loop===0&&k<8&&c.comp)){
+  const m=mdg(c,n);mLead(s,m,t+j(),s.len[k]*st,(.85+Math.random()*.3)*(p===0?1.08:1));
+  if(s.loop%2===1&&c.lead!=='bell'&&c.lead!=='box')mBell(s.bus,m+12,t+.012,.018)}
+ const cp=c.comp;
+ if(cp){let e=cp.pat[p];if(e!==-1&&e!=null){if(!Array.isArray(e))e=[e];e.forEach((x,i)=>mComp(s,vo[x],t+i*.016+j(),(.8+Math.random()*.35)*cp.v,cp.dur||st*4))}}
+ if(c.bass){const b=c.bass[p];if(b>=0)mBass(s,vo[b]-12,t+j()*.5,p===0?1:.75)}
+ if(c.pad&&p===0)mPad(s,vo,t);
+ mPerc(s,k,p,t)}
+function mVoice(c,ch){let b=c.r+ch[0];while(b>59)b-=12;while(b<48)b+=12;const iv=CQ[ch[1]];
+ return [b+iv[0],b+iv[1],b+iv[2],iv[3]!=null?b+iv[3]:b+12,b+12+iv[1]]}
+function mAmb(s,kind){
+ const mk=(ty,fq,q,gv)=>{const n=mNoise(),f=mctx.createBiquadFilter(),g=mctx.createGain();f.type=ty;f.frequency.value=fq;f.Q.value=q;g.gain.value=gv;n.connect(f);f.connect(g);g.connect(s.bus);n.start(0,Math.random()*1.5);s.amb.push(n);return g};
+ const lfo=(g,hz,dep)=>{const l=mctx.createOscillator(),lg=mctx.createGain();l.frequency.value=hz;lg.gain.value=dep;l.connect(lg);lg.connect(g.gain);l.start();s.amb.push(l)};
+ if(kind==='rain'){mk('lowpass',3500,.5,.03);mk('bandpass',700,.4,.015)}
+ else if(kind==='wave'){lfo(mk('lowpass',650,.8,.05),.09,.04);lfo(mk('bandpass',2200,.5,.008),.09,.006)}
+ else lfo(mk('bandpass',380,1.2,.03),.06,.018)}
+function mChirp(s,t){const f0=2100+Math.random()*1100,n=2+((Math.random()*3)|0);
+ for(let i=0;i<n;i++){const o=mctx.createOscillator(),g=mctx.createGain(),u=t+i*.11;o.frequency.setValueAtTime(f0,u);o.frequency.exponentialRampToValueAtTime(f0*1.35,u+.07);
+  g.gain.setValueAtTime(.0001,u);g.gain.linearRampToValueAtTime(.009,u+.02);g.gain.exponentialRampToValueAtTime(.0001,u+.09);o.connect(g);g.connect(s.bus);o.start(u);o.stop(u+.1)}}
+function mkSess(key){
+ const c=MU[key]||MU[''],t0=mctx.currentTime,bus=mctx.createGain(),send=mctx.createGain();
+ bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(1,t0+1.5);bus.connect(mmaster);send.gain.value=c.rv;bus.connect(send);send.connect(mconv);
+ const mel=c.A.concat(c.B),len=mel.map((_,i)=>{let j=1;while(j<8&&mel[(i+j)%32]<0)j++;return j});
+ const s={key,c,bus,send,mel,len,vo:c.prog.map(ch=>mVoice(c,ch)),step:30/c.bpm,k:0,loop:0,next:t0+.2,amb:[],nb:t0+3};
+ if(c.amb)mAmb(s,c.amb);
+ s.timer=setInterval(()=>{const now=mctx.currentTime;
+  while(s.next<now+.35){mStep(s,s.k,s.next);s.k++;if(s.k>=32){s.k=0;s.loop++}s.next+=s.step}
+  if(c.bird&&now>s.nb){mChirp(s,now+.05);s.nb=now+4+Math.random()*7}},90);
+ s.stop=()=>{clearInterval(s.timer);const t=mctx.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(0,t+1);
+  setTimeout(()=>{s.amb.forEach(x=>{try{x.stop()}catch(e){}});bus.disconnect();send.disconnect()},1300)};
+ return s}
+function musicSet(t){
+ if(!mu.on||!mctx)return;const key=t||'';if(msess&&msess.key===key)return;
+ if(msess)msess.stop();msess=mkSess(key);musicBtn()}
+function musicBtn(){
+ const b=$('#mu');if(!b)return;const on=mu.on&&!!mctx;
+ b.textContent=on?'🎵 '+((msess&&msess.key&&TH2[msess.key])?TH2[msess.key][0]:'Nhạc nền'):'🔇 Bật nhạc';
+ b.setAttribute('aria-pressed',on);b.title=on?'Bấm để tắt nhạc':'Bấm để bật nhạc theo giao diện'}
+function musicToggle(){
+ if(mu.on){mu.on=false;if(msess){msess.stop();msess=null}musicBtn();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Trình duyệt này không hỗ trợ phát nhạc');return}
+ if(!mctx){mctx=new AC();mmaster=mctx.createGain();const cp=mctx.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=3.5;cp.attack.value=.01;cp.release.value=.25;
+  const hs=mctx.createBiquadFilter();hs.type='highshelf';hs.frequency.value=2500;hs.gain.value=-8;const lpm=mctx.createBiquadFilter();lpm.type='lowpass';lpm.frequency.value=5500;lpm.Q.value=.5;
+  mmaster.connect(hs);hs.connect(lpm);lpm.connect(cp);cp.connect(mctx.destination);mconv=mctx.createConvolver();mconv.buffer=mIR();mconv.connect(mmaster)}
+ mmaster.gain.value=mu.vol*.65;mctx.resume();mu.on=true;msess=null;musicSet(effTheme())}
+$('#mu').onclick=musicToggle;
+$('#muv').value=Math.round(mu.vol*100);
+$('#muv').oninput=e=>{mu.vol=e.target.value/100;if(mmaster)mmaster.gain.value=mu.vol*.65;try{localStorage.setItem('cp-mu',JSON.stringify({vol:mu.vol}))}catch(x){}};
+document.addEventListener('visibilitychange',()=>{if(!mctx)return;if(document.hidden)mctx.suspend();else if(mu.on)mctx.resume()});
+musicBtn();
 
-            const calendar = document.getElementById('calendar');
-            calendar.innerHTML = '';
+if(!PETS[G.pet])G.pet=null;
 
-            // Add day headers
-            daysOfWeek.forEach(day => {
-                const header = document.createElement('div');
-                header.className = 'day-header';
-                header.textContent = day;
-                calendar.appendChild(header);
-            });
+/* Thú cưng theo mùa: [emoji, tên, giá, kiểu 'w' đi bộ | 'f' bay, lời thoại] */
+const SP={
+ tet:['🐐','Dê Tết',25,'w','Be he! Chúc bạn năm mới an khang!'],
+ xuan:['🐦','Chim én',15,'f','Én báo xuân về rồi!'],
+ mua:['🐸','Ếch con',15,'w','Ộp ộp! Trời mưa rồi!'],
+ he:['🐝','Ong thợ',15,'f','Vo ve! Hè rực nắng!'],
+ bien:['🦀','Cua biển',15,'w','Mình đi ngang nè!'],
+ thu:['🦉','Cú mèo',15,'f','Hú hú, thu đẹp ghê!'],
+ trungthu:['🐰','Thỏ ngọc',25,'w','Rước đèn phá cỗ thôi!'],
+ lua:['🦆','Vịt đồng',15,'w','Cạp cạp! Lúa chín rồi!'],
+ dong:['🐧','Cánh cụt',15,'w','Lạnh quá, ôm mình đi!'],
+ noel:['🦌','Tuần lộc',25,'w','Giáng sinh vui vẻ nhé!'],
+ do:['🕊️','Bồ câu',25,'f','Mừng ngày lễ lớn của đất nước!']
+};
+G.own.p=G.own.p.filter(k=>SP[k]);
+const seaOf=k=>SEA.find(s=>s[1].includes(k))[0];
+const inSeason=k=>MT[new Date().getMonth()].includes(k);
+const save=()=>{try{localStorage.setItem('cp-ev',JSON.stringify(events));localStorage.setItem('cp-g',JSON.stringify(G))}catch(e){}};
+const own=t=>G.own.t.includes(t);
+const stage=()=>G.xp<TH[0]?0:G.xp<TH[1]?1:G.xp<TH[2]?2:3;
+const today=()=>ds(new Date());
+let view=new Date();view.setDate(1);let sel=null,editId=null,lastFocus=null;
 
-            // Get first day of month and number of days
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const daysInPrevMonth = new Date(year, month, 0).getDate();
+function toast(t){const b=el('div',null,t);$('#toast').appendChild(b);setTimeout(()=>b.remove(),2600)}
+function gain(xp,coin,why){const a=stage();G.xp+=xp;G.coin+=coin;toast('+'+xp+' XP'+(coin?', +'+coin+' xu':'')+(why?' '+why:''));if(stage()>a)toast('Thú của bạn đã lên: '+STG[stage()]+'!')}
+const clamp=n=>Math.max(10,Math.min(100,n));
 
-            // Add previous month's trailing days
-            for (let i = firstDay - 1; i >= 0; i--) {
-                const day = daysInPrevMonth - i;
-                const cell = createDayCell(day, year, month - 1, true);
-                calendar.appendChild(cell);
-            }
+function say(t){$('#say').textContent=t}
+function hello(){
+ if(!G.pet)return;
+ const t=today(),left=events.filter(e=>e.date===t&&!e.done).length,h=HOL[dk(new Date())];
+ if(G.no<40)say('Mình đói rồi, cho mình ăn nhé!');
+ else if(G.vui<40)say('Chơi với mình một lát nhé?');
+ else if(h)say('Hôm nay là '+h+'! Bấm vào ngày để xem câu đố nhé.');
+ else if(G.fun.d!==t){const hd=dailyQ(t).hist;say(hd?(hd.left?'Còn '+hd.left+' ngày nữa là '+spName(hd.k)+'! Làm câu hỏi lịch sử nhé!':'Câu hỏi lịch sử hôm nay đang chờ bạn!'):'Có câu hỏi vui hôm nay đó, thử trả lời nhé!')}
+ else if(left)say('Hôm nay còn '+left+' việc, cố lên nào!');
+ else say('Hôm nay bạn rảnh rồi, làm một câu đố nhé?');
+}
+function renderPet(){
+ const p=PETS[G.pet],s=stage();
+ $('#pe').textContent=!p||s===0?'🥚':p[0];$('#pe').className='pe s'+s;$('#cr').textContent=s===3?'👑':'';$('#ac').textContent=G.acc&&ACC[G.acc]?ACC[G.acc][1]:'';
+ $('#pn').textContent=p?p[1]:'Chưa có thú';$('#ps').textContent=p?'· '+STG[s]:'';
+ $('#co').textContent=G.coin;$('#fq').textContent=fqLabel();$('#bn').style.width=G.no+'%';$('#bv').style.width=G.vui+'%';
+ const lo=s===0?0:TH[s-1],hi=TH[s];
+ $('#bx').style.width=(hi?Math.min(100,(G.xp-lo)/(hi-lo)*100):100)+'%';$('#xt').textContent=hi?G.xp+'/'+hi+' XP':'Tối đa';
+ $('#qt').textContent=quoteOf(new Date());
+}
+function effTheme(){const m=G.auto?MT[view.getMonth()].find(own):'';return preview||m||(own(G.theme)?G.theme:'')}
+function applyTheme(){
+ const t=effTheme();document.documentElement.dataset.theme=t;musicSet(t);
+ if(t===lastFx)return;lastFx=t;const f=$('#fx');f.innerHTML='';if(!t)return;
+ for(let i=0;i<16;i++){const e=el('span',null,FXE[t][i%2]);e.style.left=Math.random()*100+'%';e.style.fontSize=(14+Math.random()*14)+'px';
+  e.style.animationDuration=(9+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*14)+'s';f.appendChild(e)}
+}
+function upd(){save();renderPet();renderCal();syncRoam();if($('#m4').classList.contains('on'))renderShop()}
+function feed(k){const f=FOOD[k];if(!G.pet)return;if(G.no>=100){say('Mình no căng rồi!');return}
+ if(G.coin<f[2]){toast('Không đủ xu. Hoàn thành việc hoặc trả lời đố để kiếm xu.');return}
+ G.coin-=f[2];G.no=Math.min(100,G.no+f[3]);gain(f[4],0,'('+f[0]+')');say('Ngon quá, cảm ơn bạn!');upd()}
+$('#fd').onclick=()=>feed('com');
+$('#pl').onclick=()=>{if(!G.pet)return;if(G.vui>=100){say('Mình vui hết cỡ rồi!');return}
+ G.vui=Math.min(100,G.vui+15);gain(3,0);say('Hihi, vui quá!');upd()};
 
-            // Add current month's days
-            for (let day = 1; day <= daysInMonth; day++) {
-                // [LỖI 7] Gốc chỉ tô 'today' ở đây (chỉ ô của tháng đang xem), nên hôm nay
-                //   nằm ở ô tháng kề thì không được tô nổi.
-                // [SỬA] Việc tô 'today' chuyển vào createDayCell cho mọi ô.
-                const cell = createDayCell(day, year, month, false);
-                calendar.appendChild(cell);
-            }
+function checkin(){
+ const t=today();if(G.last!==t){
+  if(G.last){const d=Math.min(7,Math.round((pd(t)-pd(G.last))/864e5));G.no=clamp(G.no-15*d);G.vui=clamp(G.vui-10*d)}
+  G.last=t;if(G.pet){G.coin+=3;toast('Điểm danh: +3 xu')}}
+ if(G.day.d!==t)G.day={d:t,task:0};
+}
 
-            // Add next month's leading days
-            const totalCells = calendar.children.length - 7; // Subtract headers
-            const remainingCells = 42 - totalCells; // 6 rows * 7 days
-            for (let day = 1; day <= remainingCells; day++) {
-                const cell = createDayCell(day, year, month + 1, true);
-                calendar.appendChild(cell);
-            }
-        }
+function dayEvents(s){return events.filter(e=>e.date===s).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'))}
+const qIdx=k=>Q.findIndex(q=>q[0]===k);
+function renderCal(){
+ const y=view.getFullYear(),m=view.getMonth();$('#cm').textContent='Tháng '+(m+1)+', '+y;applyTheme();
+ const g=$('#cal');g.innerHTML='';const tw=(new Date().getDay()+6)%7;
+ const hdr=['T2','T3','T4','T5','T6','T7','CN'].map((x,i)=>{const h=el('div','dh'+(i===tw?' now':''),x);if(i===tw)h.title='Hôm nay là '+WD[new Date().getDay()];g.appendChild(h);return h});
+ const off=(new Date(y,m,1).getDay()+6)%7,t=today();
+ for(let i=0;i<42;i++){
+  const d=new Date(y,m,1-off+i),s=ds(d);
+  const c=el('div','cell'+(d.getMonth()!==m?' o':'')+(s===t?' t':'')+(HOL[dk(d)]?' h':''));
+  c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',WD[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1));
+  c.appendChild(el('span','n',d.getDate()));
+  const h=HOL[dk(d)];if(h)c.appendChild(el('span','hol',h));
+  if(qIdx(dk(d))>=0)c.appendChild(el('span','sc',G.ans.includes(qIdx(dk(d)))?'✔':'📜'));
+  if(s===t&&G.fun.d!==t)c.appendChild(el('span','sf',dailyQ(s).hist?'📜':'💡'));
+  const es=dayEvents(s);
+  es.slice(0,2).forEach(e=>c.appendChild(el('div','ev'+(e.done?' done':''),(e.time?e.time+' ':'')+e.title)));
+  if(es.length>2)c.appendChild(el('div','more','+'+(es.length-2)+' nữa'));
+  c.onclick=()=>openDay(s);
+  const hv=on=>()=>hdr[i%7].classList.toggle('hv',on);
+  c.onmouseenter=c.onfocus=hv(true);c.onmouseleave=c.onblur=hv(false);
+  c.onkeydown=e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDay(s)}};
+  g.appendChild(c);
+ }
+}
 
-        function createDayCell(day, year, month, isOtherMonth) {
-            const cell = document.createElement('div');
-            cell.className = 'day-cell';
-            if (isOtherMonth) cell.classList.add('other-month');
+function openM(id){lastFocus=document.activeElement;$(id).classList.add('on')}
+function closeAll(){document.querySelectorAll('.modal.on').forEach(m=>{if(m.id!=='m3'||G.pet)m.classList.remove('on')});if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openDay(s,force){
+ const qi=qIdx(dk(pd(s)));
+ if(!force&&qi>=0&&!G.ans.includes(qi)){sel=s;openQuiz(qi,true);return}
+ sel=s;editId=null;['#et','#ei','#ed'].forEach(i=>$(i).value='');$('#sv').textContent='Thêm sự kiện';renderDay();openM('#m1');$('#et').focus()}
+function renderDay(){
+ const d=pd(sel),k=dk(d),qi=qIdx(k);
+ $('#dt').textContent=WD[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+ $('#dh').textContent=HOL[k]||'';
+ $('#dqx').textContent='📜 '+quoteOf(d);
+ const b=$('#dq');b.hidden=qi<0;if(qi>=0){b.textContent=G.ans.includes(qi)?'📜 Xem lại câu đố ngày này':'📜 Câu đố ngày này (+10 xu)';b.onclick=()=>openQuiz(qi)}
+ const df=$('#df'),isT=sel===today();
+ const dq0=dailyQ(sel),ic=dq0.hist?'📜':'💡',nm=dq0.hist?'Câu hỏi lịch sử':'Câu hỏi vui';
+ df.textContent=ic+' '+(isT?(G.fun.d===sel?'Xem lại '+nm.toLowerCase()+' hôm nay':nm+' hôm nay (+5 xu)'):nm+' ngày này (luyện tập)');
+ df.onclick=()=>openFun(sel);
+ const l=$('#dl');l.innerHTML='';const es=dayEvents(sel);
+ if(!es.length)l.appendChild(el('p','mut','Chưa có sự kiện. Thêm một việc rồi hoàn thành để nuôi thú.'));
+ es.forEach(e=>{
+  const r=el('div','item'+(e.done?' done':''));
+  const cb=el('input');cb.type='checkbox';cb.checked=!!e.done;cb.style.width='auto';cb.setAttribute('aria-label','Hoàn thành: '+e.title);
+  cb.onchange=()=>{e.done=cb.checked;
+   if(e.done&&!e.paid){e.paid=true;const ok=G.day.task<6;if(ok){G.day.task++;gain(5,5,'vì hoàn thành việc')}else gain(5,0,'(hết xu việc hôm nay)');say('Giỏi quá, bạn làm xong một việc rồi!')}
+   upd();renderDay()};
+  r.appendChild(cb);r.appendChild(el('span',null,(e.time?e.time+' · ':'')+e.title+(e.desc?' — '+e.desc:'')));
+  const ed=el('button','btn','Sửa');ed.onclick=()=>{editId=e.id;$('#et').value=e.title;$('#ei').value=e.time||'';$('#ed').value=e.desc||'';$('#sv').textContent='Lưu thay đổi';$('#et').focus()};
+  const dl=el('button','btn','Xóa');let arm=false;
+  dl.onclick=()=>{if(!arm){arm=true;dl.textContent='Chắc chắn?';dl.classList.add('d');return}events=events.filter(x=>x.id!==e.id);upd();renderDay()};
+  r.appendChild(ed);r.appendChild(dl);l.appendChild(r);
+ });
+}
+$('#sv').onclick=()=>{
+ const t=$('#et').value.trim();if(!t){$('#et').focus();toast('Nhập tiêu đề trước nhé');return}
+ const data={title:t,date:sel,time:$('#ei').value,desc:$('#ed').value.trim()};
+ if(editId){const e=events.find(x=>x.id===editId);if(e)Object.assign(e,data);else events.push(Object.assign({id:String(Date.now()),done:false},data))}
+ else events.push(Object.assign({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),done:false},data));
+ editId=null;['#et','#ei','#ed'].forEach(i=>$(i).value='');$('#sv').textContent='Thêm sự kiện';upd();renderDay();
+};
 
-            const dayNumber = document.createElement('div');
-            dayNumber.className = 'day-number';
-            dayNumber.textContent = day;
-            cell.appendChild(dayNumber);
+function openQuiz(i,fromDay){
+ $('#qd').hidden=!fromDay;$('#qh').textContent='Đố vui lịch sử';
+ const q=Q[i];$('#qq').textContent=q[1];$('#qf').textContent='';$('#qn').hidden=true;
+ const o=$('#qo');o.innerHTML='';
+ const opts=q[2].slice().sort(()=>Math.random()-.5);
+ opts.forEach(t=>{const b=el('button','btn',t);b.onclick=()=>{
+  const right=t===q[2][0];
+  [...o.children].forEach(x=>{if(x.textContent===q[2][0])x.classList.add('ok');x.disabled=true});
+  if(!right)b.classList.add('no2');
+  const first=!G.ans.includes(i);
+  $('#qf').textContent=(right?'Chính xác! ':'Đáp án đúng: '+q[2][0]+'. ')+q[3]+(first?'':' (Câu đã làm trước đó, không tính thưởng.)');
+  if(first){G.ans.push(i);if(right){gain(10,10,'vì trả lời đúng');say('Bạn giỏi sử quá!')}else say('Không sao, lần sau mình sẽ nhớ!')}
+  $('#qn').hidden=false;upd();
+ };o.appendChild(b)});
+ if(!$('#m2').classList.contains('on'))openM('#m2');
+}
+function randomQuiz(){const un=Q.map((q,i)=>i).filter(i=>!G.ans.includes(i));const pool=un.length?un:Q.map((q,i)=>i);openQuiz(pool[Math.floor(Math.random()*pool.length)])}
+$('#qd').onclick=()=>{$('#m2').classList.remove('on');openDay(sel,true)};
+$('#rq').onclick=randomQuiz;$('#qn').onclick=randomQuiz;
 
-            // [LỖI 3] Gốc: const dateStr = `${year}-${month + 1}-${day}` với month = -1 hoặc 12.
-            //   Tháng 1 -> ô tháng trước ra "2026-00-30"; tháng 12 -> ô tháng sau ra "2026-13-02".
-            //   Sự kiện không hiện ở các ô đó, bấm vào mở form với ngày không hợp lệ.
-            // [SỬA] new Date(year, month, day) tự xử lý tháng -1 / 12 và việc qua năm.
-            const real = new Date(year, month, day);
-            const dateStr = `${real.getFullYear()}-` +
-                `${String(real.getMonth() + 1).padStart(2, '0')}-` +
-                `${String(real.getDate()).padStart(2, '0')}`;
+function renderShop(){
+ $('#shc').textContent=G.coin;$('#sa').checked=G.auto;
+ const l=$('#sl');l.innerHTML='';
+ const sec=t=>l.appendChild(el('h3',null,t));
+ const row=(name,desc,btns)=>{const r=el('div','it2');const sp=el('span',null,name);sp.appendChild(el('small',null,desc));r.appendChild(sp);btns.forEach(b=>r.appendChild(b));l.appendChild(r)};
+ const btn=(t,f,c)=>{const b=el('button','btn'+(c?' '+c:''),t);b.onclick=f;return b};
+ SEA.forEach(([sn,ks])=>{sec(sn);ks.forEach(k=>{const t=TH2[k],o=own(k),b=[];
+  if(o)b.push(btn(!G.auto&&G.theme===k?'Đang dùng':'Dùng',()=>{G.theme=k;G.auto=false;preview=null;toast('Đã đổi giao diện, tắt tự động theo tháng');upd()}));
+  else{b.push(btn('Xem thử',()=>{preview=k;applyTheme()}));b.push(btn('Mua '+t[2]+' xu',()=>{if(G.coin<t[2]){toast('Không đủ xu');return}G.coin-=t[2];G.own.t.push(k);preview=null;toast('Đã mở khóa: '+t[0]);upd()},'p'))}
+  row(t[1]+' '+t[0],t[3],b)})});
+ sec('Thú cưng theo mùa');
+ if(G.pet){const pt=PETS[G.pet],on=!G.hide.includes(MAIN);
+  row(pt[0]+' '+pt[1]+' (thú chính)','Bản đi dạo của thú chính, thú trong thẻ vẫn ở yên',[btn(on?'Cất về':'Thả ra',()=>{G.hide=on?G.hide.concat(MAIN):G.hide.filter(x=>x!==MAIN);upd()})])}
+ Object.keys(SP).forEach(k=>{const d=SP[k],o=G.own.p.includes(k),b=[],on=o&&!G.hide.includes(k),ss=inSeason(k);
+  if(o)b.push(btn(on?'Cất đi':'Thả ra',()=>{G.hide=on?G.hide.concat(k):G.hide.filter(x=>x!==k);upd()}));
+  else{b.push(btn('Xem thử',()=>{trial[k]=Date.now()+20000;syncRoam();closeAll();toast('Xem thử '+d[1]+' trong 20 giây. Bấm vào bạn ấy nhé!')}));
+   b.push(btn('Mua '+d[2]+' xu',()=>{if(G.coin<d[2]){toast('Không đủ xu');return}G.coin-=d[2];G.own.p.push(k);delete trial[k];toast(d[1]+' đã chạy ra chơi!');upd()},'p'))}
+  row(d[0]+' '+d[1]+(ss?' ✨':''),seaOf(k)+' · '+(ss?'đang vào mùa, ':'')+'đi lang thang trên màn hình',b)});
+ sec('Phụ kiện cho thú');
+ Object.keys(ACC).forEach(k=>{const a=ACC[k],o=G.own.a.includes(k),b=[];
+  if(o)b.push(btn(G.acc===k?'Bỏ ra':'Đeo',()=>{G.acc=G.acc===k?'':k;upd()}));
+  else b.push(btn('Mua '+a[2]+' xu',()=>{if(G.coin<a[2]){toast('Không đủ xu');return}G.coin-=a[2];G.own.a.push(k);G.acc=k;toast('Thú đã đeo '+a[0]);upd()},'p'));
+  row(a[1]+' '+a[0],'Hiện trên đầu thú',b)});
+ sec('Thức ăn');
+ Object.keys(FOOD).forEach(k=>{const f=FOOD[k];row(f[1]+' '+f[0],'+'+f[3]+' độ no, +'+f[4]+' XP',[btn('Mua và cho ăn ('+f[2]+' xu)',()=>feed(k),'p')])});
+}
+const FUN=[
+['Con vật nào có thể ngủ khi đang đứng?','Ngựa','Mèo','Thỏ','Cá heo','Ngựa có cơ chế khóa khớp chân nên đứng ngủ được.'],
+['Cơ quan lớn nhất của cơ thể người là gì?','Da','Gan','Phổi','Tim','Da là cơ quan lớn nhất, bao phủ toàn cơ thể.'],
+['Hành tinh nào gần Mặt Trời nhất?','Sao Thủy','Sao Kim','Sao Hỏa','Trái Đất','Sao Thủy là hành tinh gần Mặt Trời nhất.'],
+['Một năm bình thường có bao nhiêu ngày?','365','360','364','366','Năm nhuận mới có 366 ngày.'],
+['Động vật nào lớn nhất hành tinh?','Cá voi xanh','Voi châu Phi','Cá mập voi','Hươu cao cổ','Cá voi xanh là động vật lớn nhất từng được biết đến.'],
+['Bạch tuộc có mấy trái tim?','3','1','2','4','Bạch tuộc có 3 trái tim.'],
+['Ở mực nước biển, nước sôi ở bao nhiêu độ C?','100','90','110','120','Nước sôi ở 100 độ C khi áp suất bình thường.'],
+['Loài hoa nào thường được coi là quốc hoa của Việt Nam?','Hoa sen','Hoa đào','Hoa mai','Hoa cúc','Hoa sen tượng trưng cho sự thanh cao.'],
+['Con vật nào có thể đổi màu da để ngụy trang?','Tắc kè hoa','Cá sấu','Rùa','Rắn nước','Tắc kè hoa nổi tiếng với khả năng đổi màu.'],
+['Trái cây nào thường được gọi là vua của các loại trái cây ở Đông Nam Á?','Sầu riêng','Xoài','Chuối','Mít','Sầu riêng có mùi rất đặc trưng.'],
+['Ánh sáng và âm thanh, cái nào truyền nhanh hơn?','Ánh sáng','Âm thanh','Bằng nhau','Tùy thời tiết','Vì vậy ta thấy chớp trước khi nghe sấm.'],
+['Cầu vồng thường được gọi là có mấy màu?','7','5','6','8','Đỏ, cam, vàng, lục, lam, chàm, tím.'],
+['Quốc gia nào có diện tích lớn nhất thế giới?','Nga','Canada','Trung Quốc','Mỹ','Nga là nước rộng nhất thế giới.'],
+['Thủ đô của Nhật Bản là thành phố nào?','Tokyo','Osaka','Kyoto','Seoul','Tokyo là thủ đô của Nhật Bản.'],
+['Sông nào chảy qua thủ đô Hà Nội?','Sông Hồng','Sông Hương','Sông Hàn','Sông Cửu Long','Sông Hồng chảy qua Hà Nội.'],
+['Vịnh Hạ Long thuộc tỉnh nào?','Quảng Ninh','Hải Phòng','Thanh Hóa','Nghệ An','Vịnh Hạ Long thuộc tỉnh Quảng Ninh.'],
+['Đỉnh núi cao nhất Việt Nam là gì?','Fansipan','Bạch Mã','Tam Đảo','Langbiang','Fansipan được gọi là nóc nhà Đông Dương.'],
+['Món nào là đặc sản nổi tiếng của Huế?','Bún bò Huế','Hủ tiếu Mỹ Tho','Bún chả','Cao lầu','Bún bò Huế nổi tiếng với vị cay và sả.'],
+['Bánh chưng thường được gói vào dịp nào?','Tết Nguyên đán','Tết Trung thu','Tết Đoan Ngọ','Lễ Vu Lan','Bánh chưng là món không thể thiếu ngày Tết.'],
+['Tết Trung thu vào ngày rằm tháng mấy âm lịch?','Tháng 8','Tháng 7','Tháng 9','Tháng 10','Rằm tháng 8 âm lịch là Tết Trung thu.'],
+['Con giáp nào đứng đầu 12 con giáp?','Tý','Sửu','Dần','Mão','Tý (chuột) đứng đầu 12 con giáp.'],
+['Trong 12 con giáp của Việt Nam, con mèo ứng với chi nào?','Mão','Mùi','Tuất','Dậu','Chi Mão ứng với con mèo.'],
+['Bảng chữ cái tiếng Việt có bao nhiêu chữ cái?','29','26','27','30','Tiếng Việt có 29 chữ cái.'],
+['Từ nào viết đúng chính tả?','dành dụm','giành dụm','rành dụm','dàng dụm','Dành dụm là tiết kiệm; giành là tranh lấy.'],
+['Cái gì càng lấy đi càng to?','Cái hố','Cái túi','Quả bóng','Cái ao','Đào đất đi thì cái hố càng lớn.'],
+['Cái gì là của bạn nhưng người khác dùng nhiều hơn bạn?','Tên của bạn','Điện thoại','Quần áo','Bàn học','Người khác gọi tên bạn nhiều hơn bạn tự gọi.'],
+['Tháng nào trong năm có 28 ngày?','Tất cả các tháng','Chỉ tháng 2','Tháng 2 và tháng 4','Không tháng nào','Tháng nào cũng có ít nhất 28 ngày.'],
+['Gà trống đẻ một quả trứng trên mái nhà, trứng rơi về hướng nào?','Không rơi, vì gà trống không đẻ trứng','Bên trái','Bên phải','Rơi xuống giữa','Câu đố mẹo: gà trống không đẻ trứng.'],
+['1 kg bông và 1 kg sắt, bên nào nặng hơn?','Bằng nhau','Bông','Sắt','Tùy chất liệu','Cả hai đều nặng 1 kg.'],
+['Mặt Trời mọc ở hướng nào?','Đông','Tây','Nam','Bắc','Mặt Trời mọc ở hướng Đông.'],
+['5 + 5 × 2 bằng bao nhiêu?','15','20','12','25','Nhân trước, cộng sau: 5 + 10 = 15.'],
+['Một giờ có bao nhiêu giây?','3600','360','600','1200','60 phút nhân 60 giây bằng 3600 giây.'],
+['Đội tuyển nào vô địch World Cup 2022?','Argentina','Pháp','Brazil','Croatia','Argentina vô địch World Cup 2022 ở Qatar.'],
+['Việt Nam gia nhập ASEAN vào năm nào?','1995','1990','1997','2000','Việt Nam trở thành thành viên ASEAN năm 1995.'],
+['Ngôn ngữ lập trình nào có biểu tượng hai con rắn?','Python','Java','Swift','Rust','Python nổi tiếng với logo hai con rắn.'],
+['Ký hiệu hóa học của nước là gì?','H2O','CO2','O2','NaCl','Mỗi phân tử nước có 2 nguyên tử hiđrô và 1 nguyên tử ôxi.'],
+['HTML là viết tắt của cụm từ nào?','HyperText Markup Language','HighText Machine Language','HyperTool Multi Language','Home Tool Markup Language','HTML là ngôn ngữ đánh dấu siêu văn bản.'],
+['1 byte bằng bao nhiêu bit?','8','4','16','10','1 byte gồm 8 bit.'],
+['Động vật nào chạy nhanh nhất trên cạn?','Báo săn','Sư tử','Ngựa','Chó săn','Báo săn có thể chạy rất nhanh trong quãng ngắn.'],
+['Loài chim nào không biết bay nhưng chạy rất nhanh?','Đà điểu','Vẹt','Bồ câu','Chim sẻ','Đà điểu là loài chim lớn nhất và chạy rất nhanh.'],
+['Gấu trúc chủ yếu ăn gì?','Tre trúc','Cá','Thịt','Mật ong','Gấu trúc ăn chủ yếu là tre trúc.'],
+['Ở Việt Nam, con vật nào thường được gọi là chúa sơn lâm?','Hổ','Sư tử','Gấu','Voi','Hổ được gọi là chúa sơn lâm.'],
+['Thành phố nào được gọi là thành phố ngàn hoa?','Đà Lạt','Sa Pa','Huế','Hội An','Đà Lạt nổi tiếng với khí hậu mát và nhiều hoa.'],
+['Cầu Rồng nổi tiếng nằm ở thành phố nào?','Đà Nẵng','Huế','Nha Trang','Hải Phòng','Cầu Rồng bắc qua sông Hàn ở Đà Nẵng.'],
+['Loài chim nào là biểu tượng của hòa bình?','Bồ câu','Đại bàng','Chim sẻ','Hạc','Bồ câu trắng là biểu tượng hòa bình.'],
+['Khu rừng nào thường được gọi là lá phổi xanh của Trái Đất?','Rừng Amazon','Rừng Cúc Phương','Rừng Đen','Rừng Yellowstone','Rừng Amazon tạo ra rất nhiều ôxi.'],
+['Quả nào có hạt nằm ở bên ngoài?','Dâu tây','Cà chua','Táo','Nho','Những chấm nhỏ trên bề mặt dâu tây là hạt.']];
+/* Mỗi ngày một câu ngẫu nhiên: xáo trộn thứ tự theo từng vòng, nên không lặp lại trong cả vòng và cả ngày đều ra cùng một câu */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function perm(n,seed){const a=[...Array(n).keys()],r=rng(seed);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const dayNo=s=>{const d=pd(s);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const funIdx=s=>{const n=dayNo(s),L=FUN.length;return perm(L,Math.floor(n/L)+777)[n%L]};
+/* Ngày đặc biệt = ngày có câu hỏi lịch sử riêng. Từ 3 ngày trước đến đúng ngày đó, câu hỏi hằng ngày chuyển sang lịch sử */
+const SPN={'27-1':'ngày ký Hiệp định Pa-ri','5-6':'ngày Bác ra đi tìm đường cứu nước'};
+const spName=k=>HOL[k]||SPN[k]||'ngày đặc biệt';
+function nextSpecial(s){
+ const d=pd(s);
+ for(let i=0;i<=3;i++){const k=dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i));if(Q.some(q=>q[0]===k))return{k,left:i}}
+ return null;
+}
+function dailyQ(s){
+ const sp=nextSpecial(s);
+ if(sp){const pool=Q.filter(q=>q[0]===sp.k),q=pool[(3-sp.left)%pool.length];return{q:q[1],c:q[2][0],o:q[2],n:q[3],hist:sp}}
+ const f=FUN[funIdx(s)];
+ return{q:f[0],c:f[1],o:f.slice(1,5),n:f[5],hist:null};
+}
+const histWhen=h=>h.left?'còn '+h.left+' ngày nữa là '+spName(h.k):'hôm nay là '+spName(h.k);
+function openFun(s){
+ const dq=dailyQ(s),d=pd(s),isT=s===today(),first=isT&&G.fun.d!==s;
+ $('#qh').textContent=dq.hist?'📜 Câu hỏi lịch sử ('+histWhen(dq.hist)+')':'💡 Câu hỏi vui ngày '+d.getDate()+'/'+(d.getMonth()+1);
+ $('#qq').textContent=dq.q;$('#qf').textContent='';$('#qn').hidden=true;$('#qd').hidden=true;
+ const o=$('#qo');o.innerHTML='';
+ dq.o.slice().sort(()=>Math.random()-.5).forEach(t=>{const b=el('button','btn',t);b.onclick=()=>{
+  const right=t===dq.c;
+  [...o.children].forEach(x=>{if(x.textContent===dq.c)x.classList.add('ok');x.disabled=true});
+  if(!right)b.classList.add('no2');
+  $('#qf').textContent=(right?'Chính xác! ':'Đáp án đúng: '+dq.c+'. ')+dq.n+(first?'':isT?' (Hôm nay bạn đã nhận thưởng rồi.)':' (Chỉ câu hỏi của hôm nay mới được thưởng.)');
+  if(first){G.fun={d:s};if(right){gain(5,5,dq.hist?'vì trả lời đúng câu hỏi lịch sử':'vì trả lời đúng câu hỏi vui');say(dq.hist?'Bạn giỏi sử quá!':'Bạn thông minh quá!')}else say('Không sao, mai có câu mới nhé!')}
+  upd();
+ };o.appendChild(b)});
+ if(!$('#m2').classList.contains('on'))openM('#m2');
+}
+function fqLabel(){
+ const hd=dailyQ(today()).hist,ic=hd?'📜':'💡';
+ return G.fun.d===today()?ic+' Câu hỏi hôm nay ✔':hd?'📜 Câu hỏi lịch sử hôm nay':'💡 Câu hỏi vui hôm nay';
+}
+$('#fq').onclick=()=>openFun(today());
+let demoI=-1;
+$('#dm').onclick=()=>{const ks=Object.keys(TH2);demoI=(demoI+1)%ks.length;preview=ks[demoI];applyTheme();toast('Xem thử: '+TH2[preview][0]+(own(preview)?'':' (chưa mở khóa)'))};
+$('#sa').onchange=e=>{G.auto=e.target.checked;preview=null;upd()};
+$('#sh').onclick=()=>{renderShop();openM('#m4')};
+function pickPet(){
+ const p=$('#pk');p.innerHTML='';
+ Object.keys(PETS).forEach(k=>{const b=el('button','btn',PETS[k][0]);b.appendChild(el('small',null,PETS[k][1]));
+  b.onclick=()=>{G.pet=k;$('#m3').classList.remove('on');upd();hello();toast('Chào mừng '+PETS[k][1]+'!')};p.appendChild(b)});
+ openM('#m3');
+}
+$('#pv').onclick=()=>{preview=null;view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
+$('#nx').onclick=()=>{preview=null;view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+$('#td').onclick=()=>{preview=null;view=new Date();view.setDate(1);renderCal()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeAll);
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)closeAll()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 
-            // [LỖI 7] (tiếp) Tô nổi hôm nay cho MỌI ô, kể cả ô thuộc tháng kề.
-            const n = new Date();
-            const todayStr = `${n.getFullYear()}-` +
-                `${String(n.getMonth() + 1).padStart(2, '0')}-` +
-                `${String(n.getDate()).padStart(2, '0')}`;
-            if (dateStr === todayStr) cell.classList.add('today');
+/* Chuyển động ngẫu nhiên của thú cưng theo mùa */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const roam={},trial={};
+const PSZ=()=>innerWidth<640?30:38;
+const rr=(a,b)=>a+Math.random()*(b-a);
+const MAIN='_main';
+/* Thông tin một bạn đang đi dạo: thú chính hoặc thú theo mùa */
+function info(k){
+ if(k===MAIN){const pt=PETS[G.pet];return pt?[stage()===0?'🥚':pt[0],pt[1],0,'w','Mình đây, đang đi dạo nè!']:null}
+ return SP[k];
+}
+function wantPets(){
+ const now=Date.now(),s=new Set();
+ G.own.p.forEach(k=>{if(!G.hide.includes(k))s.add(k)});
+ if(G.pet&&!G.hide.includes(MAIN))s.add(MAIN);
+ Object.keys(trial).forEach(k=>{if(trial[k]>now)s.add(k);else delete trial[k]});
+ return s;
+}
+function syncRoam(){
+ const want=wantPets(),box=$('#roam');
+ Object.keys(roam).forEach(k=>{if(!want.has(k)){roam[k].e.remove();delete roam[k]}});
+ want.forEach(k=>{
+  if(roam[k]||!info(k))return;
+  const d=info(k),e=el('div','rp'),fl=el('span','fl'),b=el('span','b',d[0]);
+  fl.appendChild(b);e.appendChild(fl);if(k!==MAIN&&inSeason(k))e.appendChild(el('i',null,'✨'));
+  const W=Math.max(0,innerWidth-PSZ()),H=Math.max(0,innerHeight-PSZ());
+  const p={k,e,fl,b,sc:1,em:d[0],x:rr(0,W),y:rr(0,H),tx:0,ty:0,v:0,go:false,wait:rr(.2,1.5),fx:null,pu:0,vt:0,ph:rr(0,6.28),a:''};
+  e.onclick=()=>petTap(p);
+  roam[k]=p;box.appendChild(e);
+  e.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
+ });
+}
+function petTap(p){
+ const d=info(p.k),now=Date.now();if(!d)return;
+ p.pu=now+500;p.go=false;p.wait=2.2;
+ const old=p.e.querySelector('.rs');if(old)old.remove();
+ const b=el('div','rs',d[1]+': '+d[4]);
+ if(p.x<120)b.classList.add('l');else if(p.x>innerWidth-PSZ()-120)b.classList.add('r');
+ if(p.y<46)b.classList.add('dn');
+ p.e.appendChild(b);setTimeout(()=>b.remove(),2200);
+ if(G.pet&&now-p.vt>20000&&G.vui<100){p.vt=now;G.vui=Math.min(100,G.vui+2);save();renderPet();toast('+2 vui vẻ')}
+}
+let lt=0;
+function tick(t){
+ requestAnimationFrame(tick);
+ const dt=Math.min(.1,(t-lt)/1000||0);lt=t;
+ const S=PSZ(),W=Math.max(0,innerWidth-S),H=Math.max(0,innerHeight-S),rm=RM.matches,now=Date.now();
+ if(Object.keys(trial).some(k=>trial[k]<=now))syncRoam();
+ for(const k in roam){
+  const p=roam[k],d=info(k);if(!d)continue;
+  const fly=d[3]==='f';
+  if(k===MAIN){p.sc=[.9,1,1.3,1.5][stage()];if(p.em!==d[0]){p.em=d[0];p.b.textContent=d[0]}}
+  p.x=Math.min(p.x,W);p.y=Math.min(p.y,H);
+  if(p.go){
+   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy),step=p.v*dt;
+   if(dist<=step){p.x=p.tx;p.y=p.ty;p.go=false;p.wait=rr(1,4.5)}
+   else{p.x+=dx/dist*step;p.y+=dy/dist*step;if(Math.abs(dx)>1)p.fx=dx>0}
+  }else{
+   p.wait-=dt;
+   if(p.wait<=0){
+    {
+     if(Math.random()<.7){p.tx=Math.min(W,Math.max(0,p.x+rr(-240,240)));p.ty=Math.min(H,Math.max(0,p.y+rr(-180,180)))}
+     else{p.tx=rr(0,W);p.ty=rr(0,H)}
+     p.v=(fly?rr(60,120):rr(35,80))*(k!==MAIN&&inSeason(k)?1.25:1)*(rm?.5:1);p.go=true;
+    }
+   }
+  }
+  const off=fly&&!rm?Math.sin(t/400+p.ph)*5:0;
+  p.e.style.transform='translate3d('+p.x.toFixed(1)+'px,'+(p.y+off).toFixed(1)+'px,0)';
+  const fk=(p.fx?1:0)+'|'+p.sc;
+  if(fk!==p.fk){p.fk=fk;p.fl.style.transform='scale('+(p.fx?-p.sc:p.sc)+','+p.sc+')'}
+  const a=now<p.pu?'pop':fly?'flap':p.go?'hop':'';
+  if(a!==p.a){p.a=a;p.e.dataset.a=a}
+ }
+}
+requestAnimationFrame(tick);
 
-            // Add events for this day
-            // [LỖI 5] Gốc: events.filter(...) giữ nguyên thứ tự thêm vào, không theo giờ.
-            // [SỬA] Sắp xếp theo giờ; sự kiện không có giờ ('99:99') nằm cuối ngày.
-            const dayEvents = events
-                .filter(e => e.date === dateStr)
-                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
-            dayEvents.forEach(event => {
-                const eventEl = document.createElement('div');
-                eventEl.className = 'event';
-                eventEl.textContent = event.time ? `${event.time} ${event.title}` : event.title;
-                eventEl.onclick = (e) => {
-                    e.stopPropagation();
-                    viewEvent(event.id);
-                };
-                cell.appendChild(eventEl);
-            });
-
-            cell.onclick = () => openAddEventModal(dateStr);
-            return cell;
-        }
-
-        function openAddEventModal(date) {
-            currentEventId = null;
-            document.getElementById('modalTitle').textContent = 'Thêm sự kiện';
-            document.getElementById('eventTitle').value = '';
-            document.getElementById('eventDate').value = date;
-            document.getElementById('eventTime').value = '';
-            document.getElementById('eventDescription').value = '';
-            document.getElementById('eventModal').classList.add('active');
-        }
-
-        function closeModal() {
-            document.getElementById('eventModal').classList.remove('active');
-        }
-
-        function closeViewModal() {
-            document.getElementById('viewEventModal').classList.remove('active');
-        }
-
-        function viewEvent(eventId) {
-            const event = events.find(e => e.id === eventId);
-            if (!event) return;
-
-            currentEventId = eventId;
-            const details = document.getElementById('eventDetails');
-            // [LỖI 2] XSS. Gốc chèn event.title / event.description thẳng vào innerHTML.
-            //   Nhập <img src=x onerror=...> làm tiêu đề là script chạy được.
-            // [SỬA] Escape ký tự đặc biệt HTML trước khi chèn.
-            const esc = s => String(s).replace(/[&<>"']/g, c => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
-            details.innerHTML = `
-                <p><strong>Tiêu đề:</strong> ${esc(event.title)}</p>
-                <p><strong>Ngày:</strong> ${new Date(event.date + 'T00:00:00').toLocaleDateString('vi-VN')}</p>
-                ${event.time ? `<p><strong>Giờ:</strong> ${esc(event.time)}</p>` : ''}
-                ${event.description ? `<p><strong>Mô tả:</strong> ${esc(event.description)}</p>` : ''}
-            `;
-            document.getElementById('viewEventModal').classList.add('active');
-        }
-
-        function editEvent() {
-            const event = events.find(e => e.id === currentEventId);
-            if (!event) return;
-
-            closeViewModal();
-            document.getElementById('modalTitle').textContent = 'Sửa sự kiện';
-            document.getElementById('eventTitle').value = event.title;
-            document.getElementById('eventDate').value = event.date;
-            document.getElementById('eventTime').value = event.time || '';
-            document.getElementById('eventDescription').value = event.description || '';
-            document.getElementById('eventModal').classList.add('active');
-        }
-
-        function deleteEvent() {
-            if (confirm('Bạn có chắc muốn xóa sự kiện này không?')) {
-                events = events.filter(e => e.id !== currentEventId);
-                saveEvents();
-                closeViewModal();
-                renderCalendar();
-            }
-        }
-
-        document.getElementById('eventForm').onsubmit = (e) => {
-            e.preventDefault();
-
-            // [LỖI 6] 'required' không chặn được chuỗi toàn dấu cách -> sự kiện tiêu đề trống.
-            // [SỬA] Kiểm tra sau khi trim() và dùng giá trị đã trim khi lưu.
-            if (!document.getElementById('eventTitle').value.trim()) return;
-
-            const eventData = {
-                id: currentEventId || Date.now(),
-                title: document.getElementById('eventTitle').value.trim(),
-                date: document.getElementById('eventDate').value,
-                time: document.getElementById('eventTime').value,
-                description: document.getElementById('eventDescription').value
-            };
-
-            if (currentEventId) {
-                const index = events.findIndex(e => e.id === currentEventId);
-                // [LỖI 8] Nếu không tìm thấy (index = -1), gốc ghi vào events[-1] làm hỏng mảng.
-                // [SỬA] Chỉ ghi đè khi tìm thấy; nếu không thì thêm như sự kiện mới.
-                if (index !== -1) {
-                    events[index] = eventData;
-                } else {
-                    events.push(eventData);
-                }
-            } else {
-                events.push(eventData);
-            }
-
-            saveEvents();
-            closeModal();
-            renderCalendar();
-        };
-
-        function saveEvents() {
-            localStorage.setItem('calendarEvents', JSON.stringify(events));
-        }
-
-        // [LỖI 1] Gốc dùng currentDate.setMonth(getMonth() ± 1). setMonth giữ nguyên số ngày:
-        //   đang ở ngày 31 mà sang tháng 30 ngày thì tràn sang tháng sau nữa (31/1 -> Next ra tháng 3).
-        // [SỬA] Luôn tạo ngày mới với ngày = 1 nên không bao giờ tràn tháng.
-        function previousMonth() {
-            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
-            renderCalendar();
-        }
-
-        function nextMonth() {
-            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
-            renderCalendar();
-        }
-
-        function goToToday() {
-            currentDate = new Date();
-            renderCalendar();
-        }
-
-        // [CẢI TIẾN] Phím Esc đóng hộp thoại (gốc chỉ đóng được bằng nút bấm).
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                closeModal();
-                closeViewModal();
-            }
-        });
-
-        // Initialize calendar
-        renderCalendar();
-    </script>
+/* Quà tặng một lần: thú của mùa hiện tại, để thấy ngay chúng di chuyển */
+if(!G.gift2){G.gift2=true;G.gift=true;
+ const m=new Date().getMonth(),ks=[];
+ [m,(m+1)%12,(m+11)%12].forEach(i=>MT[i].forEach(x=>{if(SP[x]&&!ks.includes(x))ks.push(x)}));
+ let n=0;ks.forEach(x=>{if(G.own.p.length<4&&!G.own.p.includes(x)){G.own.p.push(x);n++}});
+ if(n)toast('Quà mùa: '+n+' thú cưng theo mùa đã chạy ra chơi!')}
+checkin();save();renderPet();renderCal();syncRoam();
+if(G.pet)hello();else{say('Hãy chọn một người bạn nhé!');pickPet()}
+</script>
 </body>
 </html>
