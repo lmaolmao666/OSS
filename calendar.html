@@ -73,6 +73,20 @@ textarea{min-height:56px;resize:vertical}
 :root[data-theme=lua]{--red:#b8860b;--ev:#7a8f1f;--gold:#e6c14a;--tint:rgba(220,190,60,.18)}
 :root[data-theme=noel]{--red:#c62828;--ev:#2e7d32;--gold:#ffd54a;--tint:rgba(46,125,50,.12)}
 :root[data-theme=dong]{--red:#3d6fb5;--ev:#3d6fb5;--gold:#9cc6f0;--tint:rgba(120,170,230,.16)}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
+#bg svg{display:block;width:100%;height:100%;animation:bgin .8s ease}
+@keyframes bgin{from{opacity:0}}
+#bg::before{content:'';position:absolute;inset:0;background:var(--tint,transparent);z-index:1}
+@media(prefers-color-scheme:dark){#bg::after{content:'';position:absolute;inset:0;background:rgba(8,8,20,.5);z-index:2}}
+.card,.nav,.wrap>p.mut{background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.nav{padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.wrap>p.mut{padding:8px 12px;border-radius:10px}
+.quote-box{background:color-mix(in srgb,color-mix(in srgb,var(--gold) 14%,var(--card)) 80%,transparent)!important}
+.grid{gap:0;background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.cell{background:transparent;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell:hover{background:color-mix(in srgb,var(--oth) 85%,transparent)}.cell.o{background:color-mix(in srgb,var(--oth) 65%,transparent)}
+.cell.t{background:color-mix(in srgb,var(--today) 90%,transparent)}
+@media(prefers-reduced-motion:reduce){#bg svg{animation:none}}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 #fx span{position:absolute;top:-40px;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
@@ -110,6 +124,7 @@ textarea{min-height:56px;resize:vertical}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="roam" aria-hidden="true"></div>
 <div class="wrap">
@@ -598,55 +613,112 @@ const ACC={non:['Nón lá','👒',20],no:['Nơ xinh','🎀',15],kinh:['Kính râ
 const FOOD={com:['Cơm nắm','🍙',5,30,5],banh:['Bánh trung thu','🥮',12,60,15]};
 const MT={0:['tet','xuan'],1:['tet','xuan'],2:['xuan','mua'],3:['do','mua','xuan'],4:['he','bien'],5:['bien','he'],6:['bien','he'],7:['trungthu','thu','he'],8:['do','trungthu','thu'],9:['trungthu','lua','thu'],10:['lua','thu','dong'],11:['noel','dong']};
 let preview=null,lastFx='';
-/* ===== Nhạc nền theo giao diện: nhạc cụ mô phỏng + hòa âm + vang phòng, tổng hợp bằng Web Audio, không cần tệp âm thanh ===== */
+/* ===== Nhạc nền theo giao diện: phát các bài quen thuộc (nhạc dân gian / nhạc cổ điển / thánh ca đã hết bản quyền),
+   tổng hợp bằng nhạc cụ mô phỏng + hòa âm + vang phòng bằng Web Audio, không cần tệp âm thanh ===== */
 const MA=[0,2,4,7,9],MI=[0,3,5,7,10],LY=[0,2,4,6,9],HO=[0,2,5,7,9];
 const CQ={M:[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],d7:[0,4,7,10],sus:[0,5,7]};
-/* Mẫu đệm: mỗi mẫu 8 bước (1 ô nhịp). Số = vị trí nốt trong hợp âm (0 gốc, 1 quãng 3, 2 quãng 5, 3 quãng 7/quãng 8, 4 quãng 10), mảng = đánh chùm */
 const ARP8=[0,1,2,3,2,1,2,1],PICK=[0,-1,2,1,3,-1,2,1],SLOW=[0,-1,1,-1,2,-1,3,-1];
-const SKANK=[-1,[1,2,3],-1,[1,2,3],-1,[1,2,3],-1,[1,2,3]],STRUM=[[0,1,2,3],-1,-1,-1,[1,2,3],-1,[2,3],-1],STAB=[[0,1,2],-1,-1,-1,[0,1,2],-1,-1,-1];
+const SKANK=[-1,[1,2,3],-1,[1,2,3],-1,[1,2,3],-1,[1,2,3]],STAB=[[0,1,2],-1,-1,-1,[0,1,2],-1,-1,-1];
 const BS=[0,-1,-1,-1,2,-1,-1,-1],BG=[0,-1,-1,0,2,-1,0,-1];
-/* r: nốt chủ (MIDI) · sc: thang âm giai điệu · prog: 4 hợp âm cho 4 ô nhịp · A,B: giai điệu 16 bước mỗi khúc (số = bậc thang âm, -1 = nghỉ) · rv: độ vang */
+/* ---- Các bài hát (nốt: tên+quãng tám:độ dài theo nốt 1/16 · r = nghỉ · hợp âm: tên:độ dài) ---- */
+const JINGLE={t:'Jingle Bells',bpm:120,
+ m:'E5:4 E5:4 E5:8 E5:4 E5:4 E5:8 E5:4 G5:4 C5:6 D5:2 E5:16 F5:4 F5:4 F5:4 F5:4 F5:4 E5:4 E5:4 E5:2 E5:2 E5:4 D5:4 D5:4 E5:4 D5:8 G5:8 '+
+    'E5:4 E5:4 E5:8 E5:4 E5:4 E5:8 E5:4 G5:4 C5:6 D5:2 E5:16 F5:4 F5:4 F5:4 F5:4 F5:4 E5:4 E5:4 E5:2 E5:2 G5:4 G5:4 F5:4 D5:4 C5:16',
+ c:'C:16 C:16 C:16 C:16 F:16 C:16 G7:16 G7:16 C:16 C:16 C:16 C:16 F:16 C:16 G7:16 C:16',
+ lead:'bell',comp:{ins:'piano',st:4,pat:[-1,[1,2],-1,[1,2]],v:.5},bass:{st:4,pat:[0,-1,2,-1]},pad:0,perc:'sleigh'};
+const SILENT={t:'Silent Night',bpm:78,
+ m:'G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 '+
+    'A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 F5:3 D5:1 B4:2 C5:6 E5:6 C5:4 G4:2 E4:6 G4:4 F4:2 D4:6 C4:12',
+ c:'C:12 C:12 G7:12 C:12 F:12 C:12 F:12 C:12 G7:12 C:12 C:12 G7:12 C:12',
+ lead:'piano',comp:{ins:'harp',st:2,pat:[0,1,2,1,2,1],v:.4},bass:{st:12,pat:[0]},pad:1,perc:null};
+const WISH={t:'We Wish You a Merry Christmas',bpm:138,
+ m:'G4:4 C5:4 C5:2 D5:2 C5:2 B4:2 A4:4 A4:8 D5:4 D5:4 E5:2 D5:2 C5:2 B4:2 G4:4 G4:8 E5:4 E5:4 F5:2 E5:2 D5:2 C5:2 A4:4 G4:4 G4:4 A4:4 D5:4 B4:4 C5:12',
+ c:'C:4 C:12 F:12 G7:4 G7:12 C:12 C:4 C:12 F:12 G7:12 C:12',
+ lead:'bell',comp:{ins:'piano',st:4,pat:[-1,[1,2],[1,2]],v:.5},bass:{st:12,pat:[0]},pad:0,perc:null};
+const GREEN={t:'Greensleeves',bpm:96,
+ m:'A4:4 C5:8 D5:4 E5:6 F5:2 E5:4 D5:8 B4:4 G4:6 A4:2 B4:4 C5:8 A4:4 A4:6 G#4:2 A4:4 B4:8 G#4:4 E4:12 '+
+    'C5:8 D5:4 E5:6 F5:2 E5:4 D5:8 B4:4 G4:6 A4:2 B4:4 C5:4 B4:4 A4:4 G#4:4 F#4:4 G#4:4 A4:12',
+ c:'Am:4 Am:12 C:12 G:12 Em:12 Am:12 E7:12 E7:12 Am:12 Am:12 C:12 G:12 Em:12 Am:12 E7:12 Am:12',
+ lead:'guitar',comp:{ins:'harp',st:4,pat:[0,2,1],v:.4},bass:{st:12,pat:[0]},pad:1,perc:null};
+const ODE={t:'Ode to Joy',bpm:112,
+ m:'E5:4 E5:4 F5:4 G5:4 G5:4 F5:4 E5:4 D5:4 C5:4 C5:4 D5:4 E5:4 E5:6 D5:2 D5:8 '+
+    'E5:4 E5:4 F5:4 G5:4 G5:4 F5:4 E5:4 D5:4 C5:4 C5:4 D5:4 E5:4 D5:6 C5:2 C5:8 '+
+    'D5:4 D5:4 E5:4 C5:4 D5:4 E5:2 F5:2 E5:4 C5:4 D5:4 E5:2 F5:2 E5:4 D5:4 C5:4 D5:4 G4:8 '+
+    'E5:4 E5:4 F5:4 G5:4 G5:4 F5:4 E5:4 D5:4 C5:4 C5:4 D5:4 E5:4 D5:6 C5:2 C5:8',
+ c:'C:16 G7:16 C:16 G7:16 C:16 G7:16 C:16 G7:8 C:8 G7:16 C:16 G7:16 C:8 G7:8 C:16 G7:16 C:16 G7:8 C:8',
+ lead:'piano',comp:{ins:'harp',st:4,pat:[0,1,2,1],v:.5},bass:{st:8,pat:[0,2]},pad:1,perc:null};
+const ELISE={t:'Für Elise',bpm:84,
+ m:'E5:1 D#5:1 E5:1 D#5:1 E5:1 B4:1 D5:1 C5:1 A4:2 r:1 C4:1 E4:1 A4:1 B4:2 r:1 E4:1 G#4:1 B4:1 C5:2 r:1 E4:1 E5:1 D#5:1 '+
+    'E5:1 D#5:1 E5:1 B4:1 D5:1 C5:1 A4:2 r:1 C4:1 E4:1 A4:1 B4:2 r:1 E4:1 C5:1 B4:1 A4:6',
+ c:'Am:2 Am:6 Am:6 E7:6 Am:6 Am:6 Am:6 E7:6 Am:6',
+ lead:'piano',comp:null,bass:{st:6,pat:[0]},pad:0,perc:null};
+const CANON={t:'Canon in D',bpm:64,
+ m:'F#5:4 E5:4 D5:4 C#5:4 B4:4 A4:4 B4:4 C#5:4 D5:4 C#5:4 B4:4 A4:4 G4:4 F#4:4 G4:4 E4:4 '+
+    'F#5:2 F#5:2 E5:2 E5:2 D5:2 D5:2 C#5:2 C#5:2 B4:2 B4:2 A4:2 A4:2 B4:2 B4:2 C#5:2 C#5:2 '+
+    'D5:2 D5:2 C#5:2 C#5:2 B4:2 B4:2 A4:2 A4:2 G4:2 G4:2 F#4:2 F#4:2 G4:2 G4:2 E4:2 E4:2',
+ c:'D:16 A:16 Bm:16 F#m:16 G:16 D:16 G:16 A:16',
+ lead:'cello',comp:{ins:'piano',st:2,pat:[0,1,2,3,2,1,2,3],v:.32},bass:{st:8,pat:[0,2]},pad:1,perc:null};
+/* r: nốt chủ · sc: thang âm (cho điệu tự soạn) · prog/A/B: điệu tự soạn 4 ô nhịp · rv: độ vang */
 const MU={
- '':{r:60,sc:MA,bpm:80,rv:.4,prog:[[0,'M'],[9,'m'],[5,'M'],[7,'sus']],lead:'piano',comp:{ins:'piano',pat:SLOW,v:.5},pad:1,bass:BS,
+ '':{r:60,sc:MA,bpm:80,rv:.4,prog:[[0,'M'],[9,'m'],[5,'M'],[7,'sus']],lead:'piano',comp:{ins:'piano',st:2,pat:SLOW,v:.5},pad:1,bass:{st:2,pat:BS},
   A:[0,2,4,-1,2,-1,0,-1,4,5,7,-1,5,-1,-1,-1],B:[7,5,4,2,4,-1,2,0,2,-1,0,-1,-1,-1,-1,-1]},
- tet:{r:62,sc:MA,bpm:126,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'dantranh',comp:{ins:'piano',pat:PICK,v:.45},bass:BG,perc:'lan',hat:1,
+ tet:{r:62,sc:MA,bpm:126,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'dantranh',comp:{ins:'piano',st:2,pat:PICK,v:.45},bass:{st:2,pat:BG},perc:'lan',hat:1,gong:1,cracker:1,
   A:[4,5,7,5,6,5,4,-1,5,7,9,7,8,7,5,-1],B:[9,8,7,5,7,5,4,2,4,5,7,5,4,2,0,-1]},
- xuan:{r:60,sc:MA,bpm:92,rv:.45,prog:[[0,'M7'],[9,'m7'],[5,'M7'],[7,'sus']],lead:'piano',comp:{ins:'harp',pat:ARP8,v:.5},pad:1,bass:BS,bird:1,
-  A:[0,2,4,-1,7,-1,5,4,2,-1,4,5,7,-1,-1,-1],B:[9,-1,7,5,4,-1,2,4,5,4,2,0,-1,-1,-1,-1]},
- mua:{r:57,sc:MI,bpm:76,rv:.55,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],lead:'piano',comp:{ins:'piano',pat:SLOW,v:.45},pad:1,bass:BS,amb:'rain',
-  A:[5,-1,-1,7,-1,6,-1,-1,8,-1,7,-1,5,-1,-1,-1],B:[7,-1,6,-1,5,-1,3,-1,4,-1,2,-1,0,-1,-1,-1]},
- he:{r:55,sc:MA,bpm:116,sw:.1,rv:.25,prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],lead:'piano',comp:{ins:'guitar',pat:SKANK,v:.5,dur:.22},bass:BG,perc:'groove',
+ xuan:{r:60,sc:MA,bpm:92,rv:.45,prog:[[0,'M7'],[9,'m7'],[5,'M7'],[7,'sus']],lead:'piano',comp:{ins:'harp',st:2,pat:ARP8,v:.5},pad:1,bass:{st:2,pat:BS},bird:1,
+  A:[0,2,4,-1,7,-1,5,4,2,-1,4,5,7,-1,-1,-1],B:[9,-1,7,5,4,-1,2,4,5,4,2,0,-1,-1,-1,-1],songs:[ODE,{ab:1}]},
+ mua:{r:57,sc:MI,bpm:76,rv:.55,prog:[[0,'m'],[8,'M'],[3,'M'],[10,'M']],lead:'piano',comp:{ins:'piano',st:2,pat:SLOW,v:.45},pad:1,bass:{st:2,pat:BS},amb:'rain',
+  A:[5,-1,-1,7,-1,6,-1,-1,8,-1,7,-1,5,-1,-1,-1],B:[7,-1,6,-1,5,-1,3,-1,4,-1,2,-1,0,-1,-1,-1],songs:[ELISE,{ab:1}]},
+ he:{r:55,sc:MA,bpm:116,sw:.1,rv:.25,prog:[[0,'M'],[7,'M'],[9,'m'],[5,'M']],lead:'piano',comp:{ins:'guitar',st:2,pat:SKANK,v:.5,dur:.22},bass:{st:2,pat:BG},perc:'groove',
   A:[5,7,8,7,9,8,7,-1,5,7,8,7,9,10,9,-1],B:[10,9,8,7,8,7,5,-1,7,8,7,5,4,5,-1,-1]},
- bien:{r:60,sc:LY,bpm:84,sw:.12,rv:.5,prog:[[0,'M7'],[2,'M'],[0,'M7'],[7,'M']],lead:'guitar',comp:{ins:'harp',pat:SLOW,v:.45},pad:1,bass:BS,perc:'beach',amb:'wave',
+ bien:{r:60,sc:LY,bpm:84,sw:.12,rv:.5,prog:[[0,'M7'],[2,'M'],[0,'M7'],[7,'M']],lead:'guitar',comp:{ins:'harp',st:2,pat:SLOW,v:.45},pad:1,bass:{st:2,pat:BS},perc:'beach',amb:'wave',
   A:[5,-1,-1,-1,7,-1,8,-1,9,-1,-1,-1,7,-1,-1,-1],B:[8,-1,7,-1,5,-1,-1,-1,4,-1,5,-1,0,-1,-1,-1]},
- thu:{r:50,sc:MI,bpm:68,rv:.5,prog:[[0,'m'],[5,'m'],[10,'M'],[3,'M']],lead:'cello',comp:{ins:'piano',pat:PICK,v:.4},bass:BS,amb:'wind',
-  A:[5,-1,7,8,7,-1,6,-1,5,-1,4,-1,3,-1,-1,-1],B:[8,-1,9,8,7,-1,6,5,4,-1,3,2,0,-1,-1,-1]},
- trungthu:{r:60,sc:HO,bpm:104,rv:.35,prog:[[0,'M'],[5,'M'],[7,'sus'],[0,'M']],lead:'nguyet',comp:{ins:'piano',pat:STAB,v:.4},pad:1,bass:BS,perc:'lan',pv:.6,
+ thu:{r:50,sc:MI,bpm:68,rv:.5,prog:[[0,'m'],[5,'m'],[10,'M'],[3,'M']],lead:'cello',comp:{ins:'piano',st:2,pat:PICK,v:.4},bass:{st:2,pat:BS},amb:'wind',
+  A:[5,-1,7,8,7,-1,6,-1,5,-1,4,-1,3,-1,-1,-1],B:[8,-1,9,8,7,-1,6,5,4,-1,3,2,0,-1,-1,-1],songs:[CANON,{ab:1}]},
+ trungthu:{r:60,sc:HO,bpm:104,rv:.35,prog:[[0,'M'],[5,'M'],[7,'sus'],[0,'M']],lead:'nguyet',comp:{ins:'piano',st:2,pat:STAB,v:.4},pad:1,bass:{st:2,pat:BS},perc:'lan',pv:.6,gong:1,
   A:[5,5,7,5,8,7,5,-1,7,7,8,7,9,8,7,-1],B:[9,8,7,5,7,5,3,-1,5,3,2,3,0,-1,-1,-1]},
- lua:{r:53,sc:MA,bpm:80,rv:.5,prog:[[0,'M'],[9,'m'],[0,'M'],[7,'sus']],lead:'flute',comp:{ins:'harp',pat:ARP8,v:.45},pad:1,bass:BS,amb:'wind',bird:1,
+ lua:{r:53,sc:MA,bpm:80,rv:.5,prog:[[0,'M'],[9,'m'],[0,'M'],[7,'sus']],lead:'flute',comp:{ins:'harp',st:2,pat:ARP8,v:.45},pad:1,bass:{st:2,pat:BS},amb:'wind',bird:1,
   A:[5,-1,-1,7,8,-1,7,-1,9,-1,8,-1,7,-1,-1,-1],B:[7,-1,5,-1,4,-1,5,7,5,-1,4,-1,2,-1,0,-1]},
- dong:{r:64,sc:MI,bpm:62,rv:.6,prog:[[0,'m'],[3,'M'],[5,'m'],[10,'M']],lead:'box',comp:{ins:'piano',pat:SLOW,v:.4},pad:1,bass:BS,amb:'wind',
-  A:[5,-1,7,-1,8,-1,7,-1,5,-1,3,-1,4,-1,-1,-1],B:[8,-1,9,-1,10,-1,9,-1,8,-1,7,-1,5,-1,-1,-1]},
- noel:{r:60,sc:MA,bpm:112,sw:.08,rv:.4,prog:[[0,'M7'],[9,'m7'],[2,'m7'],[7,'d7']],lead:'bell',comp:{ins:'piano',pat:PICK,v:.42},pad:1,bass:BS,perc:'sleigh',
-  A:[4,5,7,9,7,5,-1,-1,5,7,9,10,9,7,-1,-1],B:[10,9,7,9,10,12,10,-1,9,7,5,4,5,2,0,-1]},
- do:{r:60,sc:MA,bpm:108,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'brass',comp:{ins:'piano',pat:STAB,v:.5},pad:1,bass:BG,perc:'march',
+ dong:{r:64,sc:MI,bpm:62,rv:.6,prog:[[0,'m'],[3,'M'],[5,'m'],[10,'M']],lead:'box',comp:{ins:'piano',st:2,pat:SLOW,v:.4},pad:1,bass:{st:2,pat:BS},amb:'wind',
+  A:[5,-1,7,-1,8,-1,7,-1,5,-1,3,-1,4,-1,-1,-1],B:[8,-1,9,-1,10,-1,9,-1,8,-1,7,-1,5,-1,-1,-1],songs:[GREEN,SILENT]},
+ noel:{r:60,sc:MA,bpm:112,rv:.4,prog:[[0,'M7'],[9,'m7'],[2,'m7'],[7,'d7']],lead:'bell',comp:{ins:'piano',st:2,pat:PICK,v:.42},pad:1,bass:{st:2,pat:BS},perc:'sleigh',
+  A:[4,5,7,9,7,5,-1,-1,5,7,9,10,9,7,-1,-1],B:[10,9,7,9,10,12,10,-1,9,7,5,4,5,2,0,-1],songs:[JINGLE,SILENT,WISH]},
+ do:{r:60,sc:MA,bpm:108,rv:.3,prog:[[0,'M'],[5,'M'],[7,'M'],[0,'M']],lead:'brass',comp:{ins:'piano',st:2,pat:STAB,v:.5},pad:1,bass:{st:2,pat:BG},perc:'march',
   A:[0,-1,3,-1,5,-1,5,7,8,-1,7,-1,5,-1,-1,-1],B:[8,8,9,8,7,5,3,-1,5,7,8,7,5,3,0,-1]}
 };
 let mu=Object.assign({vol:.6},load('cp-mu',{})),mctx=null,mmaster=null,mconv=null,msess=null,mnoise=null,mks={};
 mu.on=false;
 const mhz=m=>440*Math.pow(2,(m-69)/12);
 const mdg=(c,i)=>{const n=c.sc.length;return c.r+Math.floor(i/n)*12+c.sc[((i%n)+n)%n]};
+const NB={C:0,D:2,E:4,F:5,G:7,A:9,B:11},QN={'':'M',m:'m','7':'d7',maj7:'M7',m7:'m7',sus:'sus'};
+function mNote(n){const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 12*(+m[3]+1)+NB[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
+function mVoice2(pc,q){const b=48+(((pc%12)+12)%12),iv=CQ[q];return [b+iv[0],b+iv[1],b+iv[2],iv[3]!=null?b+iv[3]:b+12,b+12+iv[1]]}
+/* v=1: A+B · v=2: B+A (hợp âm xoay 2 ô nhịp) · v=3: A+B, nửa sau lên một quãng tám. Ba biến thể nối tiếp nhau nên không bị lặp đi lặp lại một đoạn ngắn */
+function mFromAB(th,v){v=v||1;const ev=[];let A=th.A,B=th.B,pr=th.prog;
+ if(v===2){A=th.B;B=th.A;pr=[th.prog[2],th.prog[3],th.prog[0],th.prog[1]]}
+ const mel=A.concat(B),oc=th.sc.length;
+ mel.forEach((n,i)=>{if(n>=0){let j=1;while(j<8&&i+j<32&&mel[i+j]<0)j++;ev.push([i*2,mdg(th,n+(v===3&&i>=16?oc:0)),j*2])}});
+ return {ev,cl:pr.map((ch,i)=>({s:i*16,d:16,vo:mVoice2(th.r+ch[0],ch[1])}))}}
+function mCompile(sg){
+ sg.on={};let k=0;
+ if(sg.ev)sg.ev.forEach(e=>{(sg.on[e[0]]=sg.on[e[0]]||[]).push(e);k=Math.max(k,e[0]+e[2])});
+ else sg.m.trim().split(/\s+/).forEach(tk=>{const a=tk.split(':'),d=+a[1];if(a[0]!=='r')(sg.on[k]=sg.on[k]||[]).push([k,mNote(a[0]),d]);k+=d});
+ let cl=sg.cl;
+ if(!cl){cl=[];let q=0;sg.c.trim().split(/\s+/).forEach(tk=>{const a=tk.split(':'),m=/^([A-G][#b]?)(maj7|m7|sus|m|7)?$/.exec(a[0]);
+  cl.push({s:q,d:+a[1],vo:mVoice2(mNote(m[1]+'4'),QN[m[2]||''])});q+=+a[1]})}
+ sg.cs={};cl.forEach(x=>{sg.cs[x.s]=x});const l=cl[cl.length-1];
+ sg.mtot=k;sg.total=Math.max(k,l.s+l.d);sg.step=15/sg.bpm}
+function mSongs(th){const base=Object.assign({},th);delete base.songs;
+ const lst=[];(th.songs||[{ab:1}]).forEach(sd=>{if(sd.ab)[1,2,3].forEach(v=>lst.push({ab:v}));else lst.push(sd)});
+ return lst.map(sd=>{const sg=Object.assign({},base,sd);if(sg.ab){const x=mFromAB(th,sg.ab);sg.ev=x.ev;sg.cl=x.cl}mCompile(sg);return sg})}
 function mIR(){const sr=mctx.sampleRate,N=Math.floor(sr*2.6),b=mctx.createBuffer(2,N,sr);
  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;for(let i=0;i<N;i++){lp+=(Math.random()*2-1-lp)*(.6-.5*i/N);d[i]=lp*Math.pow(1-i/N,2.6)}}return b}
 function mNoise(){if(!mnoise){const n=mctx.sampleRate*2,b=mctx.createBuffer(1,n,mctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;mnoise=b}
  const s=mctx.createBufferSource();s.buffer=mnoise;s.loop=true;return s}
-/* Dao động có bao âm: lên nhanh rồi tắt dần */
 function mOsc(dest,type,f,t,a,d,v,fc){
  const o=mctx.createOscillator(),g=mctx.createGain();o.type=type;o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);
  if(fc){const lp=mctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=fc;o.connect(lp);lp.connect(g)}else o.connect(g);
  g.connect(dest);o.start(t);o.stop(t+a+d+.05);return o}
-/* Dao động ngân giữ: lên, giữ, nhả; có rung nhẹ (vib, đơn vị cent) */
 function mSus(dest,type,f,t,a,dur,r,v,fc,det,vib){
  const o=mctx.createOscillator(),g=mctx.createGain();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;
  const e=t+Math.max(dur,a+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,e);g.gain.exponentialRampToValueAtTime(.0001,e+r);
@@ -654,7 +726,6 @@ function mSus(dest,type,f,t,a,dur,r,v,fc,det,vib){
  out.connect(g);g.connect(dest);
  if(vib){const l=mctx.createOscillator(),lg=mctx.createGain();l.frequency.value=5.3;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(vib,t+.3);l.connect(lg);lg.connect(o.detune);l.start(t);l.stop(e+r+.05)}
  o.start(t);o.stop(e+r+.05);return o}
-/* Dây gảy kiểu Karplus-Strong: nghe như đàn tranh, guitar, đàn nguyệt, hạc cầm */
 function mKS(d,m,t,v,dec,br,dur){
  const key=m+'_'+dec+'_'+br;let buf=mks[key];
  if(!buf){const sr=mctx.sampleRate,N=Math.floor(sr*2.8),p=Math.round(sr/mhz(m));buf=mctx.createBuffer(1,N,sr);const x=buf.getChannelData(0);let pr=0;
@@ -686,8 +757,10 @@ function mClave(d,t,v){mOsc(d,'sine',1500,t,.002,.07,v*.5)}
 function mCym(d,t,v){mHat(d,t,v*.6,3500,.7)}
 function mShake(d,t,v){mHat(d,t,v,7000,.07)}
 function mSleigh(d,t,v){[0,.025,.05].forEach(x=>mHat(d,t+x,v,9000,.05))}
+function mGong(d,t,v){[[1,1],[2.32,.5],[3.18,.3]].forEach(x=>mOsc(d,'sine',150*x[0],t,.01,3.5,v*x[1]))}
+function mCracker(s,t){const n=6+((Math.random()*6)|0);let u=t;for(let i=0;i<n;i++){mHat(s.bus,u,.3,1200,.03);u+=.04+Math.random()*.07}}
 function mLead(s,m,t,len,v){
- const c=s.c,d=s.bus,f=mhz(m);
+ const c=s.sg,d=s.bus,f=mhz(m);
  switch(c.lead){
   case 'piano':mPiano(d,m,t,.17*v,len);break;
   case 'dantranh':mKS(d,m,t,.34*v,.9985,.4,3);break;
@@ -700,34 +773,34 @@ function mLead(s,m,t,len,v){
   case 'brass':mSus(d,'sawtooth',f,t,.09,len,.2,.04*v,950,-5,6);mSus(d,'sawtooth',f,t,.09,len,.2,.04*v,950,5,6);break;
  }}
 function mComp(s,m,t,v,dur){
- const i=s.c.comp.ins,d=s.bus;
+ const i=s.sg.comp.ins,d=s.bus;
  if(i==='piano')mPiano(d,m,t,.15*v,dur);
  else if(i==='harp')mKS(d,m,t,.3*v,.997,.5,3);
  else mKS(d,m,t,.3*v,.996,.55,dur)}
 function mBass(s,m,t,v){const f=mhz(m);mOsc(s.bus,'sine',f,t,.01,s.step*3,.3*v);mOsc(s.bus,'triangle',f,t,.01,s.step*2,.12*v)}
-function mPad(s,vo,t){[vo[0],vo[1],vo[2],vo[4]].forEach(m=>{const f=mhz(m);
- mSus(s.bus,'sawtooth',f,t,.8,s.step*7.5,.9,.016,900,-8);mSus(s.bus,'sawtooth',f,t,.8,s.step*7.5,.9,.016,900,8)})}
+function mPad(s,vo,t,dur){const d=Math.max(.6,dur-1.2);[vo[0],vo[1],vo[2],vo[4]].forEach(m=>{const f=mhz(m);
+ mSus(s.bus,'sawtooth',f,t,.9,d,1,.014,900,-8);mSus(s.bus,'sawtooth',f,t,.9,d,1,.014,900,8)})}
 function mPerc(s,k,p,t){
- const c=s.c,d=s.bus,pv=c.pv||1,P=c.perc;if(!P)return;
+ const c=s.sg,d=s.bus,pv=c.pv||1,P=c.perc;if(!P)return;
  if(P==='lan'){if(p===0||p===2||p===4)mTom(d,t,.42*pv,p===0?92:100);if(p===6){mClave(d,t,.2*pv);mCym(d,t,.16*pv)}if(c.hat&&p%2===1)mHat(d,t,.025*pv,7000)}
  else if(P==='groove'){if(p===0)mKick(d,t,.3);if(p===5)mKick(d,t,.2);if(p===2||p===6)mSnare(d,t,.11);mHat(d,t,p%2?.02:.035,7500)}
  else if(P==='beach'){mShake(d,t,p%2?.02:.04);if(p===0)mKick(d,t,.14)}
  else if(P==='march'){if(p===0||p===4)mKick(d,t,.32);if(p===2||p===6)mSnare(d,t,.15);if(p===7)mSnare(d,t,.07);if(k===0)mCym(d,t,.18)}
- else if(P==='sleigh'){if(p%2===0)mSleigh(d,t,p%4===0?.07:.045);if(p===0)mKick(d,t,.1)}}
+ else if(P==='sleigh'){if(p%2===0)mSleigh(d,t,p%4===0?.07:.045)}}
 function mStep(s,k,t){
- const c=s.c,p=k%8,vo=s.vo[(k/8)|0],st=s.step,j=()=>(Math.random()-.5)*.018;
- if(c.sw&&p%2===1)t+=st*c.sw;
- const n=s.mel[k];
- if(n>=0&&!(s.loop===0&&k<8&&c.comp)){
-  const m=mdg(c,n);mLead(s,m,t+j(),s.len[k]*st,(.85+Math.random()*.3)*(p===0?1.08:1));
-  if(s.loop%2===1&&c.lead!=='bell'&&c.lead!=='box')mBell(s.bus,m+12,t+.012,.018)}
- const cp=c.comp;
- if(cp){let e=cp.pat[p];if(e!==-1&&e!=null){if(!Array.isArray(e))e=[e];e.forEach((x,i)=>mComp(s,vo[x],t+i*.016+j(),(.8+Math.random()*.35)*cp.v,cp.dur||st*4))}}
- if(c.bass){const b=c.bass[p];if(b>=0)mBass(s,vo[b]-12,t+j()*.5,p===0?1:.75)}
- if(c.pad&&p===0)mPad(s,vo,t);
- mPerc(s,k,p,t)}
-function mVoice(c,ch){let b=c.r+ch[0];while(b>59)b-=12;while(b<48)b+=12;const iv=CQ[ch[1]];
- return [b+iv[0],b+iv[1],b+iv[2],iv[3]!=null?b+iv[3]:b+12,b+12+iv[1]]}
+ const c=s.sg,st=s.step,j=()=>(Math.random()-.5)*.018;
+ if(c.sw&&k%4===2)t+=st*2*c.sw;
+ const ev=c.on[k];
+ if(ev)ev.forEach(e=>mLead(s,e[1],t+j(),e[2]*st,(.85+Math.random()*.3)*(k%16===0?1.08:1)));
+ if(c.cs[k])s.cur=c.cs[k];
+ const cu=s.cur;
+ if(cu){const pos=k-cu.s,cp=c.comp,bs=c.bass;
+  if(cp&&pos%cp.st===0){let e=cp.pat[((pos/cp.st)|0)%cp.pat.length];
+   if(e!==-1&&e!=null){if(!Array.isArray(e))e=[e];e.forEach((x,i)=>mComp(s,cu.vo[x],t+i*.016+j(),(.8+Math.random()*.35)*cp.v,cp.dur||st*4))}}
+  if(bs&&pos%bs.st===0){const b=bs.pat[((pos/bs.st)|0)%bs.pat.length];if(b>=0)mBass(s,cu.vo[b]-12,t+j()*.5,pos===0?1:.75)}
+  if(c.pad&&pos===0)mPad(s,cu.vo,t,cu.d*st)}
+ if(c.perc&&k%2===0)mPerc(s,k,((k%16)/2)|0,t);
+ if(k===0&&c.gong)mGong(s.bus,t,.14)}
 function mAmb(s,kind){
  const mk=(ty,fq,q,gv)=>{const n=mNoise(),f=mctx.createBiquadFilter(),g=mctx.createGain();f.type=ty;f.frequency.value=fq;f.Q.value=q;g.gain.value=gv;n.connect(f);f.connect(g);g.connect(s.bus);n.start(0,Math.random()*1.5);s.amb.push(n);return g};
  const lfo=(g,hz,dep)=>{const l=mctx.createOscillator(),lg=mctx.createGain();l.frequency.value=hz;lg.gain.value=dep;l.connect(lg);lg.connect(g.gain);l.start();s.amb.push(l)};
@@ -738,14 +811,20 @@ function mChirp(s,t){const f0=2100+Math.random()*1100,n=2+((Math.random()*3)|0);
  for(let i=0;i<n;i++){const o=mctx.createOscillator(),g=mctx.createGain(),u=t+i*.11;o.frequency.setValueAtTime(f0,u);o.frequency.exponentialRampToValueAtTime(f0*1.35,u+.07);
   g.gain.setValueAtTime(.0001,u);g.gain.linearRampToValueAtTime(.009,u+.02);g.gain.exponentialRampToValueAtTime(.0001,u+.09);o.connect(g);g.connect(s.bus);o.start(u);o.stop(u+.1)}}
 function mkSess(key){
- const c=MU[key]||MU[''],t0=mctx.currentTime,bus=mctx.createGain(),send=mctx.createGain();
- bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(1,t0+1.5);bus.connect(mmaster);send.gain.value=c.rv;bus.connect(send);send.connect(mconv);
- const mel=c.A.concat(c.B),len=mel.map((_,i)=>{let j=1;while(j<8&&mel[(i+j)%32]<0)j++;return j});
- const s={key,c,bus,send,mel,len,vo:c.prog.map(ch=>mVoice(c,ch)),step:30/c.bpm,k:0,loop:0,next:t0+.2,amb:[],nb:t0+3};
- if(c.amb)mAmb(s,c.amb);
+ const th=MU[key]||MU[''],songs=mSongs(th),t0=mctx.currentTime,bus=mctx.createGain(),send=mctx.createGain();
+ bus.gain.setValueAtTime(0,t0);bus.gain.linearRampToValueAtTime(1,t0+1.5);bus.connect(mmaster);send.gain.value=songs[0].rv;bus.connect(send);send.connect(mconv);
+ const s={key,th,songs,si:0,sg:songs[0],step:songs[0].step,bus,send,k:0,cur:null,next:t0+.2,amb:[],nb:t0+3,nc:t0+5};
+ if(th.amb)mAmb(s,th.amb);
  s.timer=setInterval(()=>{const now=mctx.currentTime;
-  while(s.next<now+.35){mStep(s,s.k,s.next);s.k++;if(s.k>=32){s.k=0;s.loop++}s.next+=s.step}
-  if(c.bird&&now>s.nb){mChirp(s,now+.05);s.nb=now+4+Math.random()*7}},90);
+  /* nếu tab bị treo làm trễ lịch, đồng bộ lại thay vì phát dồn nốt */
+  if(s.next<now-.25)s.next=now+.05;
+  while(s.next<now+1){mStep(s,s.k,s.next);s.k++;s.next+=s.step;
+   if(s.k>=s.sg.total){const was=s.sg;s.k=0;s.cur=null;s.si=(s.si+1)%songs.length;s.sg=songs[s.si];s.step=s.sg.step;s.send.gain.value=s.sg.rv;
+    /* chỉ nghỉ một nhịp khi chuyển giữa các bài hát có tên; lặp điệu thì nối liền đúng nhịp, không chèn khoảng trống */
+    if(was.t||s.sg.t)s.next+=s.step*(was.bar||4);
+    musicBtn()}}
+  if(th.bird&&now>s.nb){mChirp(s,now+.05);s.nb=now+4+Math.random()*7}
+  if(th.cracker&&now>s.nc){mCracker(s,now+.05);s.nc=now+7+Math.random()*8}},90);
  s.stop=()=>{clearInterval(s.timer);const t=mctx.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(0,t+1);
   setTimeout(()=>{s.amb.forEach(x=>{try{x.stop()}catch(e){}});bus.disconnect();send.disconnect()},1300)};
  return s}
@@ -754,7 +833,8 @@ function musicSet(t){
  if(msess)msess.stop();msess=mkSess(key);musicBtn()}
 function musicBtn(){
  const b=$('#mu');if(!b)return;const on=mu.on&&!!mctx;
- b.textContent=on?'🎵 '+((msess&&msess.key&&TH2[msess.key])?TH2[msess.key][0]:'Nhạc nền'):'🔇 Bật nhạc';
+ let nm='Nhạc nền';if(msess){nm=msess.sg.t||((msess.key&&TH2[msess.key])?TH2[msess.key][0]:'Nhạc nền')}
+ b.textContent=on?'🎵 '+nm:'🔇 Bật nhạc';
  b.setAttribute('aria-pressed',on);b.title=on?'Bấm để tắt nhạc':'Bấm để bật nhạc theo giao diện'}
 function musicToggle(){
  if(mu.on){mu.on=false;if(msess){msess.stop();msess=null}musicBtn();return}
@@ -819,8 +899,46 @@ function renderPet(){
  $('#qt').textContent=quoteOf(new Date());
 }
 function effTheme(){const m=G.auto?MT[view.getMonth()].find(own):'';return preview||m||(own(G.theme)?G.theme:'')}
+/* ===== Ảnh nền minh họa theo giao diện (SVG vẽ bằng code, không cần tải ảnh) ===== */
+const sr=s=>()=>(s=s*16807%2147483647)/2147483647;
+const f1=n=>(+n).toFixed(1);
+const gl=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="${c}" opacity=".1"/><circle cx="${x}" cy="${y}" r="${r*1.8}" fill="${c}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r*1.3}" fill="${c}" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const cloud=(x,y,s,c)=>`<g fill="${c||'#fff'}" opacity=".85"><ellipse cx="${x}" cy="${y}" rx="${70*s}" ry="${24*s}"/><ellipse cx="${x-40*s}" cy="${y+8*s}" rx="${45*s}" ry="${18*s}"/><ellipse cx="${x+42*s}" cy="${y+8*s}" rx="${50*s}" ry="${19*s}"/><ellipse cx="${x+8*s}" cy="${y-14*s}" rx="${38*s}" ry="${20*s}"/></g>`;
+const hill=(y,amp,col,seed,op)=>{const r=sr(seed);let d=`M0 800 L0 ${y}`,x=0;while(x<1200){const nx=x+180+r()*110;d+=` Q${f1((x+nx)/2)} ${f1(y-amp*(.3+r()))} ${f1(nx)} ${f1(y+(r()-.5)*amp*.5)}`;x=nx}return `<path d="${d} L1400 800 Z" fill="${col}" opacity="${op||1}"/>`};
+const wave=(y,amp,len,col,ph,op)=>{let d=`M0 800 L0 ${y}`;for(let x=0;x<=1200;x+=20)d+=` L${x} ${f1(y+Math.sin(x/len+(ph||0))*amp)}`;return `<path d="${d} L1200 800 Z" fill="${col}" opacity="${op||1}"/>`};
+const star=(x,y,r,c,o)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.4:r;p+=f1(x+Math.cos(a)*q)+','+f1(y+Math.sin(a)*q)+' '}return `<polygon points="${p}" fill="${c}" opacity="${o||1}"/>`};
+const stars=(n,seed,maxY)=>{const r=sr(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${f1(r()*1200)}" cy="${f1(r()*maxY)}" r="${f1(.8+r()*1.8)}" fill="#fff" opacity="${f1(.4+r()*.6)}"/>`;return s};
+const bl=(x,y,r,c,c2)=>{let s='';for(let i=0;i<5;i++){const a=i*Math.PI*.4;s+=`<circle cx="${f1(x+Math.cos(a)*r*.6)}" cy="${f1(y+Math.sin(a)*r*.6)}" r="${f1(r*.55)}" fill="${c}"/>`}return s+`<circle cx="${x}" cy="${y}" r="${f1(r*.3)}" fill="${c2}"/>`};
+const branch=(bc,bc2,tc)=>`<path d="M-20 110 Q200 150 340 70 T560 18" stroke="${tc}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M250 105 Q300 160 380 170" stroke="${tc}" stroke-width="5" fill="none"/>`+[[40,118],[120,138],[200,136],[280,100],[350,62],[430,46],[500,22],[330,150],[380,168],[170,122]].map(p=>bl(p[0],p[1],22,bc,bc2)).join('');
+const lan=(x,y,r,c)=>`<line x1="${x}" y1="0" x2="${x}" y2="${f1(y-r*1.2)}" stroke="#7a5a2a" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r*1.1)}" fill="${c}"/><rect x="${f1(x-r*.35)}" y="${f1(y-r*1.3)}" width="${f1(r*.7)}" height="${f1(r*.25)}" fill="#ffd54a"/><rect x="${f1(x-r*.35)}" y="${f1(y+r*1.05)}" width="${f1(r*.7)}" height="${f1(r*.25)}" fill="#ffd54a"/><line x1="${x}" y1="${f1(y+r*1.3)}" x2="${x}" y2="${f1(y+r*2.2)}" stroke="#ffd54a" stroke-width="3"/>`;
+const fw=(x,y,r,c)=>{let s='';for(let i=0;i<14;i++){const a=i*Math.PI/7,x2=x+Math.cos(a)*r,y2=y+Math.sin(a)*r;s+=`<line x1="${f1(x+Math.cos(a)*r*.35)}" y1="${f1(y+Math.sin(a)*r*.35)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${f1(x2)}" cy="${f1(y2)}" r="4" fill="${c}"/>`}return `<g opacity=".85">${s}</g>`};
+const pine=(x,y,h,c,sn)=>{let s=`<rect x="${f1(x-h*.04)}" y="${f1(y-h*.15)}" width="${f1(h*.08)}" height="${f1(h*.15)}" fill="#5b3a29"/>`;for(let i=0;i<3;i++){const ty=y-h*.15-i*h*.27,bw=h*.2*(1-i*.22),ap=ty-h*.4;s+=`<polygon points="${x},${f1(ap)} ${f1(x-bw)},${f1(ty)} ${f1(x+bw)},${f1(ty)}" fill="${c}"/>`;if(sn)s+=`<polygon points="${x},${f1(ap)} ${f1(x-bw*.42)},${f1(ap+h*.17)} ${f1(x+bw*.42)},${f1(ap+h*.17)}" fill="#fff" opacity=".92"/>`}return s};
+const tree=(x,y,s,c1,c2)=>`<rect x="${x-6*s}" y="${y-70*s}" width="${12*s}" height="${70*s}" fill="#6b4226"/><circle cx="${x}" cy="${y-95*s}" r="${48*s}" fill="${c1}"/><circle cx="${x-38*s}" cy="${y-70*s}" r="${36*s}" fill="${c2}"/><circle cx="${x+38*s}" cy="${y-72*s}" r="${38*s}" fill="${c1}"/>`;
+const birds=(pts,c)=>pts.map(p=>`<path d="M${p[0]} ${p[1]} q10 -10 20 0 q10 -10 20 0" stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('');
+const flag=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+330}" stroke="#d9d9d9" stroke-width="6"/><path d="M${x} ${y+6} q60 -22 120 0 t120 0 v130 q-60 22 -120 0 t-120 0 z" fill="#da251d"/>${star(x+120,y+72,40,'#ffeb3b')}`;
+const SKY={'':['#cfd8ff','#f6f1ff'],tet:['#7d0c18','#f4a23a'],xuan:['#ffd0e2','#fff7e6'],mua:['#8ea5a8','#dfeae3'],he:['#2fa9f2','#dff4ff'],bien:['#4fc3ee','#ffe8b0'],thu:['#f5cf95','#f09a4a'],trungthu:['#130d3a','#5a3a7a'],lua:['#ffe08a','#fff5d0'],dong:['#a2c3ec','#f1f7ff'],noel:['#0a1f3d','#2a6a80'],do:['#a30f1c','#e8402f']};
+const SCN={
+ '':()=>gl(930,170,56,'#fff7d6')+cloud(220,150,1)+cloud(620,100,.8)+hill(560,120,'#c5b8f0',1,.8)+hill(640,110,'#a9c8ff',2,.85)+hill(720,90,'#b7e3c7',3),
+ tet:()=>gl(600,360,110,'#ffd54a')+branch('#ffd23f','#e67e22','#4a2414')+`<g transform="translate(1200 0) scale(-1 1)">${branch('#ffd23f','#e67e22','#4a2414')}</g>`+lan(430,190,30,'#d4141c')+lan(770,200,30,'#d4141c')+lan(600,130,24,'#e53935')+fw(250,380,60,'#ffd54a')+fw(960,340,70,'#fff')+fw(600,300,48,'#ff8a65')+hill(700,60,'#5a0a12',4)+[[120,720,90,70],[300,730,70,60],[820,725,100,75],[1000,715,80,65]].map(h=>`<rect x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" fill="#3d060d"/><polygon points="${h[0]-10},${h[1]} ${h[0]+h[2]/2},${h[1]-34} ${h[0]+h[2]+10},${h[1]}" fill="#2a0409"/><rect x="${h[0]+h[2]/2-8}" y="${h[1]+18}" width="16" height="20" fill="#ffd54a"/>`).join(''),
+ xuan:()=>gl(250,170,50,'#fff3c4')+cloud(640,120,1)+cloud(980,210,.7)+hill(600,110,'#f8c8d8',5,.75)+hill(670,100,'#bfe3b4',6)+hill(745,80,'#8fcf9a',7)+branch('#ff9ec0','#ffd54a','#6b3b2a')+`<g transform="translate(1200 0) scale(-1 1)">${branch('#ffb3cf','#ffd54a','#6b3b2a')}</g>`,
+ mua:()=>cloud(250,120,1.3,'#cfd8dc')+cloud(800,90,1.5,'#cfd8dc')+hill(520,130,'#8fa7a2',8,.75)+hill(600,120,'#6f9a8a',9,.9)+hill(700,90,'#4f8a6c',10)+`<rect width="1200" height="800" fill="#fff" opacity=".07"/>`+[[80,780,-30],[1100,770,210],[200,800,-15],[980,800,195]].map(l=>`<ellipse cx="${l[0]}" cy="${l[1]}" rx="170" ry="34" transform="rotate(${l[2]} ${l[0]} ${l[1]})" fill="#2f7d52"/>`).join('')+(()=>{const r=sr(5);let s='';for(let i=0;i<90;i++){const x=r()*1200,y=r()*800;s+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x-12)}" y2="${f1(y+42)}" stroke="#fff" stroke-width="1.6" opacity=".4"/>`}return s})(),
+ he:()=>`<g stroke="#fff6a8" stroke-width="5" opacity=".5">${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8;return `<line x1="${f1(950+Math.cos(a)*120)}" y1="${f1(150+Math.sin(a)*120)}" x2="${f1(950+Math.cos(a)*190)}" y2="${f1(150+Math.sin(a)*190)}"/>`}).join('')}</g>`+gl(950,150,70,'#fff6a8')+cloud(260,130,1.1)+cloud(620,230,.8)+hill(690,60,'#6cc070',11)+hill(760,40,'#3f9e4f',12)+`<rect x="165" y="420" width="24" height="300" fill="#6b4226"/>`+[[170,380,95,'#e53935'],[95,430,70,'#ff7043'],[255,430,78,'#e53935'],[190,320,72,'#ff5722'],[110,350,56,'#e53935'],[250,350,58,'#ff7043']].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${c[3]}"/>`).join('')+(()=>{const r=sr(9);let s='';for(let i=0;i<30;i++)s+=`<circle cx="${f1(40+r()*320)}" cy="${f1(715+r()*50)}" r="${f1(3+r()*4)}" fill="#e53935" opacity=".85"/>`;return s})(),
+ bien:()=>gl(600,300,60,'#fff3c4')+birds([[200,150],[260,185],[900,120]],'#fff')+wave(400,8,60,'#2aa7d8',0)+wave(465,10,50,'#1e90c9',1)+wave(535,12,70,'#177fb8',2)+`<polygon points="300,410 300,335 350,410" fill="#fff"/><polygon points="292,410 292,350 260,410" fill="#ffe0b2"/><path d="M250 410 h110 l-14 18 h-82 z" fill="#8d5a3b"/>`+wave(650,10,120,'#f6dfa4',0)+wave(720,8,90,'#efd08a',1)+`<path d="M1000 800 Q980 600 1040 400" stroke="#7b5a3a" stroke-width="16" fill="none" stroke-linecap="round"/>`+[-70,-35,0,35,70,110,-110].map(a=>`<ellipse cx="1040" cy="395" rx="95" ry="17" transform="rotate(${a-90+(a>0?0:0)} 1040 395) translate(80 0)" fill="#2e8b57"/>`).join('')+`<circle cx="1030" cy="410" r="10" fill="#6b4226"/><circle cx="1055" cy="415" r="10" fill="#6b4226"/>`+`<g fill="#ffb4a2"><path d="M180 760 l12 -30 l12 30 l-30 -18 h36 z"/></g><ellipse cx="520" cy="765" rx="26" ry="18" fill="#ffd1dc"/><ellipse cx="760" cy="770" rx="22" ry="15" fill="#ffe0b2"/>`,
+ thu:()=>gl(850,250,70,'#fff0c2')+birds([[200,150],[250,180],[310,140],[800,120]],'#7a4a22')+hill(520,100,'#e3a36a',13,.65)+hill(600,100,'#c9773b',14)+hill(690,80,'#a65a28',15)+tree(150,720,1.2,'#e67e22','#f39c12')+tree(420,740,.9,'#d35400','#f1c40f')+tree(950,735,1.1,'#f39c12','#e67e22')+tree(1130,745,.8,'#c0392b','#e67e22')+(()=>{const r=sr(21);let s='';for(let i=0;i<40;i++)s+=`<ellipse cx="${f1(r()*1200)}" cy="${f1(700+r()*100)}" rx="9" ry="5" transform="rotate(${f1(r()*180)} 0 0)" fill="${['#e67e22','#f1c40f','#c0392b'][i%3]}" opacity=".8"/>`;return s})(),
+ trungthu:()=>stars(90,3,420)+gl(900,190,80,'#fff1b8')+`<g fill="#d8c27a" opacity=".35"><circle cx="875" cy="170" r="14"/><circle cx="925" cy="215" r="10"/><circle cx="890" cy="225" r="7"/></g>`+[[200,230,26,'#e53935'],[480,170,30,'#ffb300'],[700,260,24,'#ff7043'],[1080,330,28,'#e53935'],[90,380,22,'#ffb300']].map(l=>`<line x1="${l[0]}" y1="0" x2="${l[0]}" y2="${l[1]-l[2]}" stroke="#d8b46a" stroke-width="2"/>${gl(l[0],l[1],l[2]*.55,l[3])}${star(l[0],l[1],l[2],l[3])}${star(l[0],l[1],l[2]*.45,'#fff3b0',.9)}`).join('')+hill(700,50,'#1b1238',16)+`<g fill="#0f0a28"><polygon points="560,720 640,640 720,720"/><polygon points="570,640 640,570 710,640"/><rect x="590" y="720" width="100" height="80"/><polygon points="580,570 640,515 700,570"/></g><rect x="625" y="740" width="30" height="40" fill="#ffd54a" opacity=".9"/>`+`<g fill="#fff6dc"><ellipse cx="270" cy="725" rx="30" ry="24"/><circle cx="296" cy="700" r="15"/><ellipse cx="290" cy="670" rx="6" ry="24" transform="rotate(-10 290 670)"/><ellipse cx="306" cy="672" rx="6" ry="24" transform="rotate(8 306 672)"/></g>`,
+ lua:()=>gl(200,150,60,'#fff3b0')+cloud(700,120,1,'#fffbe6')+birds([[450,200],[520,170],[900,220]],'#8a6d1a')+wave(430,18,90,'#f2c94c',0)+wave(500,20,100,'#e6b422',1)+wave(580,22,110,'#d9a21b',2)+wave(670,20,120,'#c58f12',3)+(()=>{const r=sr(31);let s='';for(let i=0;i<70;i++){const x=r()*1200,y=520+r()*270;s+=`<path d="M${f1(x)} ${f1(y)} q-6 -26 4 -40" stroke="#b07d10" stroke-width="2.5" fill="none"/><ellipse cx="${f1(x+4)}" cy="${f1(y-44)}" rx="3" ry="9" fill="#e0a82a"/>`}return s})()+`<polygon points="960,560 880,640 1040,640" fill="#e8c77a" stroke="#b08a3a" stroke-width="3"/><path d="M880 640 Q960 665 1040 640" stroke="#b08a3a" stroke-width="3" fill="none"/>`,
+ dong:()=>gl(220,160,45,'#fff')+`<g><polygon points="150,560 380,250 610,560" fill="#8fb2dd"/><polygon points="380,250 330,325 380,305 430,330" fill="#fff"/><polygon points="500,560 820,180 1140,560" fill="#7ea3d2"/><polygon points="820,180 745,290 820,265 895,295" fill="#fff"/></g>`+wave(560,20,150,'#eaf3ff',0)+wave(650,18,130,'#fff',1)+pine(150,670,230,'#2f6f5a',1)+pine(300,700,180,'#357a62',1)+pine(1100,680,240,'#2f6f5a',1)+`<circle cx="1000" cy="720" r="44" fill="#fff"/><circle cx="1000" cy="665" r="31" fill="#fff"/><circle cx="1000" cy="622" r="21" fill="#fff"/><polygon points="1000,622 1022,628 1000,632" fill="#ff8a3d"/><circle cx="993" cy="616" r="2.5" fill="#222"/><circle cx="1007" cy="616" r="2.5" fill="#222"/><rect x="980" y="636" width="40" height="8" fill="#d63a2f"/>`+(()=>{const r=sr(41);let s='';for(let i=0;i<60;i++)s+=`<circle cx="${f1(r()*1200)}" cy="${f1(r()*800)}" r="${f1(1.5+r()*3)}" fill="#fff" opacity=".8"/>`;return s})(),
+ noel:()=>stars(80,7,380)+gl(960,150,55,'#fff8d6')+wave(580,16,140,'#e6eef7',0)+wave(670,14,120,'#fff',1)+pine(160,690,230,'#1d6b45',1)+pine(1080,700,250,'#1d6b45',1)+pine(330,720,170,'#24804f',1)+pine(560,700,380,'#1f7a46',1)+star(560,700-380*.15-2*380*.27-380*.4,22,'#ffd54a')+(()=>{const r=sr(51),cs=['#ff5252','#ffd54a','#4fc3f7','#fff'];let s='';for(let i=0;i<34;i++){const y=700-60-r()*230,hw=(700-y)*.28*(.5+r()*.5),x=560+(r()*2-1)*hw*.7;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="${cs[i%4]}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${cs[i%4]}" opacity=".25"/>`}return s})()+`<rect x="760" y="650" width="150" height="110" fill="#8e2b2b"/><polygon points="745,650 835,585 925,650" fill="#fff"/><rect x="790" y="680" width="28" height="30" fill="#ffd54a"/><rect x="850" y="680" width="28" height="30" fill="#ffd54a"/><rect x="820" y="715" width="30" height="45" fill="#5b3a29"/>`+`<rect x="400" y="735" width="46" height="36" fill="#c62828"/><rect x="418" y="735" width="10" height="36" fill="#ffd54a"/><rect x="440" y="745" width="38" height="28" fill="#2e7d32"/><rect x="454" y="745" width="10" height="28" fill="#ffd54a"/>`,
+ do:()=>`<g stroke="#ffd54a" stroke-width="6" opacity=".35">${[...Array(20)].map((_,i)=>{const a=i*Math.PI/10;return `<line x1="${f1(600+Math.cos(a)*190)}" y1="${f1(290+Math.sin(a)*190)}" x2="${f1(600+Math.cos(a)*420)}" y2="${f1(290+Math.sin(a)*420)}"/>`}).join('')}</g>`+gl(600,290,110,'#ffd54a')+star(600,290,170,'#ffeb3b')+fw(190,260,70,'#ffd54a')+fw(1010,230,80,'#fff')+fw(300,480,50,'#ff8a65')+fw(900,470,55,'#ffd54a')+flag(70,300)+`<g transform="translate(1200 0) scale(-1 1)">${flag(70,300)}</g>`+(()=>{const r=sr(61);let x=0,s='';while(x<1200){const w=50+r()*70,h=90+r()*180;s+=`<rect x="${f1(x)}" y="${f1(800-h)}" width="${f1(w)}" height="${f1(h)}" fill="#5a0a12"/>`;for(let j=0;j<h/38;j++)if(r()>.45)s+=`<rect x="${f1(x+8)}" y="${f1(800-h+10+j*38)}" width="10" height="14" fill="#ffd54a" opacity=".85"/>`;x+=w+4}return s})()
+};
+let lastBg=null;
+function setBg(t){
+ if(t===lastBg)return;lastBg=t;
+ const k=SKY[t]?t:'';
+ $('#bg').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[k][0]}"/><stop offset="1" stop-color="${SKY[k][1]}"/></linearGradient></defs><rect width="1200" height="800" fill="url(#sk)"/>${SCN[k]()}</svg>`;
+}
 function applyTheme(){
- const t=effTheme();document.documentElement.dataset.theme=t;musicSet(t);
+ const t=effTheme();document.documentElement.dataset.theme=t;setBg(t);musicSet(t);
  if(t===lastFx)return;lastFx=t;const f=$('#fx');f.innerHTML='';if(!t)return;
  for(let i=0;i<16;i++){const e=el('span',null,FXE[t][i%2]);e.style.left=Math.random()*100+'%';e.style.fontSize=(14+Math.random()*14)+'px';
   e.style.animationDuration=(9+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*14)+'s';f.appendChild(e)}
